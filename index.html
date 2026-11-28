@@ -32,7 +32,6 @@
   </script>
 
   <style>
-    /* Apple-inspired Design Tokens */
     :root {
       --bg: #F5F5F7;
       --card: #FFFFFF;
@@ -118,7 +117,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* High-contrast Markdown styling for AI Advisor in BOTH Light & Dark modes */
     .ai-markdown {
       color: var(--text);
       line-height: 1.7;
@@ -162,16 +160,13 @@
       margin: 1rem 0;
     }
 
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-blue-500 selection:text-white">
 
-  <!-- ===================================================================== -->
-  <!-- 1. GOOGLE SIGN-IN LOCK SCREEN (Shown when Firebase is configured)     -->
-  <!-- ===================================================================== -->
+  <!-- 1. GOOGLE SIGN-IN LOCK SCREEN -->
   <div id="authLockScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: var(--bg);">
     <div class="apple-card w-full max-w-md p-8 text-center">
       <div class="text-5xl mb-4">🍄</div>
@@ -180,7 +175,7 @@
         此儀表板受 Firebase 零信任安全規則保護。<br/>請使用授權的 Google 帳號登入以存取您的個人資產。
       </p>
 
-      <button id="btnGoogleLogin" class="w-full py-3.5 px-5 rounded-xl font-semibold flex items-center justify-center gap-3 text-white shadow-lg transition transform active:scale-95" style="background-color: var(--blue);">
+      <button id="btnGoogleLogin" class="w-full py-3.5 px-5 rounded-xl font-semibold flex items-center justify-center gap-3 text-white shadow-lg transition transform active:scale-95 cursor-pointer" style="background-color: var(--blue);">
         <svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -194,15 +189,8 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. MAIN DASHBOARD CONTAINER                                           -->
-  <!-- ===================================================================== -->
+  <!-- 2. MAIN DASHBOARD CONTAINER -->
   <div id="mainApp" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-    <!-- Status Banner (Demo mode or Sync status) -->
-    <div id="demoBanner" class="hidden mb-5 px-4 py-3 rounded-2xl text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2" style="background-color: rgba(10,132,255,0.12); border: 1px solid rgba(10,132,255,0.3); color: var(--blue);">
-      <span>⚡ <strong>預覽模式：</strong>尚未填入您的 Firebase Web 設定（目前顯示範例資產）。請參考教學文件貼上設定即可啟用 Google 登入與雲端同步。</span>
-    </div>
 
     <!-- HEADER -->
     <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -212,7 +200,7 @@
             Tony's <span style="color: var(--blue);">Asset Dashboard</span>
           </h1>
           <span id="cloudBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: var(--seg-track); color: var(--subtext);">
-            🟡 Local Preview
+            ⏳ 連線中...
           </span>
         </div>
         <p class="text-sm mt-1.5" style="color: var(--subtext);">
@@ -257,31 +245,27 @@
 
     <!-- METRIC CARDS -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <!-- Card 1: Unrealized P/L -->
       <div class="apple-card p-5">
         <div class="text-xs font-semibold uppercase tracking-wider mb-1.5" style="color: var(--subtext);">Total Unrealized P/L</div>
         <div id="metricPnlVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums">••••••••</div>
         <div id="metricPnlPct" class="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: rgba(48,209,88,0.15); color: var(--green);">+0.00% (All-Time)</div>
       </div>
 
-      <!-- Card 2: Cash Liquidity -->
       <div class="apple-card p-5">
         <div class="text-xs font-semibold uppercase tracking-wider mb-1.5" style="color: var(--subtext);">Cash Liquidity</div>
         <div id="metricCashVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums">••••••••</div>
         <div id="metricCashPct" class="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: var(--seg-track); color: var(--subtext);">0.0% of portfolio</div>
       </div>
 
-      <!-- Card 3: USD/TWD Rate -->
       <div class="apple-card p-5">
         <div class="text-xs font-semibold uppercase tracking-wider mb-1.5" style="color: var(--subtext);">USDTWD Rate</div>
         <div id="metricFxVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums">NT$ 32.50</div>
-        <div id="metricFxStatus" class="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: rgba(48,209,88,0.15); color: var(--green);">↑ Live Yahoo Query</div>
+        <div id="metricFxStatus" class="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: rgba(48,209,88,0.15); color: var(--green);">↑ Live Query</div>
       </div>
     </section>
 
     <!-- CHARTS (COLLAPSIBLE) -->
     <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
-      <!-- Performance History -->
       <div class="apple-card lg:col-span-3 overflow-hidden">
         <button id="togglePerfChart" class="w-full px-5 py-4 flex items-center justify-between text-left font-semibold text-base cursor-pointer">
           <span>📈 Performance History</span>
@@ -309,7 +293,6 @@
         </div>
       </div>
 
-      <!-- Current Asset Allocation -->
       <div class="apple-card lg:col-span-2 overflow-hidden">
         <button id="toggleAllocChart" class="w-full px-5 py-4 flex items-center justify-between text-left font-semibold text-base cursor-pointer">
           <span>🍩 Current Asset Allocation</span>
@@ -322,7 +305,7 @@
               <button class="seg-btn" data-val="Asset">單一標的</button>
             </div>
           </div>
-          <div id="allocChartPlot" class="w-full h-[350px]"></div>
+          <div id="allocChartPlot" class="w-full h-[360px]"></div>
         </div>
       </div>
     </section>
@@ -338,18 +321,16 @@
       <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">🤖 AI Portfolio Advisor</h2>
       <div class="apple-card p-5 sm:p-6">
         <div id="aiKeyWarning" class="hidden mb-4 p-4 rounded-xl text-sm flex flex-wrap items-center justify-between gap-3" style="background-color: rgba(255,159,10,0.12); border: 1px solid rgba(255,159,10,0.3); color: var(--orange);">
-          <span>⚠️ 尚未設定 Gemini API Key，請先點擊設定按鈕貼上您的金鑰（金鑰將加密存放於您個人專屬的 Firebase 中）。</span>
+          <span>⚠️ 尚未設定 Gemini API Key，請先點擊設定按鈕貼上您的金鑰（金鑰將安全存放於您個人專屬的 Firebase 中）。</span>
           <button id="btnWarnOpenSettings" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer" style="background-color: var(--orange);">立即設定金鑰</button>
         </div>
 
-        <!-- Chat Messages -->
         <div id="chatMessages" class="space-y-4 mb-5 max-h-[600px] overflow-y-auto pr-1">
           <div class="text-sm text-center py-6" style="color: var(--subtext);">
             點擊下方「✨ 一鍵深度分析資產配置」或直接輸入問題，召喚您的量化投資經理人。
           </div>
         </div>
 
-        <!-- One-click Analyze Button -->
         <div class="mb-3 flex flex-wrap items-center gap-2">
           <button id="btnOneClickAI" class="apple-btn px-4 py-2.5 text-sm flex items-center gap-2 cursor-pointer">
             <span>✨ 一鍵深度分析資產配置</span>
@@ -359,7 +340,6 @@
           </button>
         </div>
 
-        <!-- Chat Input Bar -->
         <form id="chatForm" class="flex items-center gap-2 p-2 rounded-2xl" style="background-color: var(--bg); border: 1px solid var(--border);">
           <input id="chatInput" type="text" placeholder="詢問 AI 量化投資建議，或點上方按鈕一鍵分析 …"
             class="flex-1 bg-transparent px-3 py-2 text-sm outline-none"
@@ -377,10 +357,7 @@
     </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 3. MODALS (Add Asset, Edit Asset, Settings & Backup)                  -->
-  <!-- ===================================================================== -->
-
+  <!-- 3. MODALS -->
   <!-- Add Asset Modal -->
   <div id="addModal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="apple-card w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
@@ -389,7 +366,6 @@
         <button class="close-modal text-lg px-2 cursor-pointer" style="color: var(--subtext);">✕</button>
       </div>
 
-      <!-- Yahoo Ticker Search -->
       <div class="mb-4">
         <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">🔍 搜尋代號 (例如 2330, 00631L, AAPL, BTC-USD)</label>
         <div class="flex gap-2">
@@ -463,7 +439,6 @@
         <button class="close-modal text-lg px-2 cursor-pointer" style="color: var(--subtext);">✕</button>
       </div>
 
-      <!-- Section 1: Gemini API Key -->
       <div class="space-y-3">
         <h4 class="text-sm font-bold flex items-center gap-1.5">🔑 AI 顧問金鑰 (Gemini API Key)</h4>
         <p class="text-xs leading-relaxed" style="color: var(--subtext);">
@@ -471,7 +446,7 @@
         </p>
         <div class="flex gap-2">
           <input id="inputGeminiKey" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl text-sm outline-none font-mono" style="background-color: var(--bg); border: 1px solid var(--border); color: var(--text);" />
-          <button id="btnSaveSettings" class="px-4 py-2 rounded-xl text-sm font-semibold text-white cursor-pointer shrink-0" style="background-color: var(--blue);">
+          <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white cursor-pointer shrink-0" style="background-color: var(--blue);">
             💾 儲存
           </button>
         </div>
@@ -479,19 +454,16 @@
 
       <hr style="border-color: var(--border);" />
 
-      <!-- Section 2: JSON Export / Import -->
       <div class="space-y-3">
         <h4 class="text-sm font-bold flex items-center gap-1.5">📦 資產資料備份與還原 (JSON)</h4>
         <p class="text-xs leading-relaxed" style="color: var(--subtext);">
           可將目前的資產清單匯出備份，或將從 Streamlit 匯出的 <code>assets.json</code> 檔案直接匯入並同步至 Firebase。
         </p>
 
-        <!-- Export Button -->
         <button id="btnExportJson" type="button" class="apple-btn w-full py-2.5 px-4 text-sm flex items-center justify-center gap-2 cursor-pointer">
           <span>📤 匯出目前資產 (下載 JSON 檔)</span>
         </button>
 
-        <!-- Import File or Paste -->
         <div class="p-3.5 rounded-xl space-y-2.5" style="background-color: var(--bg); border: 1px solid var(--border);">
           <label class="block text-xs font-semibold" style="color: var(--subtext);">方法 A：選擇 JSON 檔案</label>
           <input id="importJsonFile" type="file" accept=".json,application/json" class="w-full text-xs cursor-pointer" style="color: var(--text);" />
@@ -512,24 +484,14 @@
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl text-sm font-semibold text-white shadow-xl transition-all duration-300" style="background-color: #1D1D1F; border: 1px solid var(--border);"></div>
 
-  <!-- ===================================================================== -->
-  <!-- 4. APPLICATION LOGIC (Firebase Auth + Firestore + Yahoo + Gemini)     -->
-  <!-- ===================================================================== -->
+  <!-- 4. COMPLETE APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // =========================================================================
-    // 【步驟一】請將您的 Firebase Web 設定貼到下方（詳見教學文件）
-    // 放心！這段設定公開在 GitHub Pages 是完全安全的，真正保護資料的是
-    // Google 登入與 Firebase 安全規則！
-    // =========================================================================
-    // 【步驟一】已直接寫入您的 Firebase Web 設定
-    // 放心！這段設定公開在 GitHub Pages 是完全安全的，真正保護資料的是
-    // Google 登入與 Firebase 安全規則！
-    // =========================================================================
-    const FIREBASE_CONFIG= {
+    // ── FIREBASE CONFIG ───────────────────────────────────────────
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCwwqEmL5OpI0t5nouK_wNbxLKe6M4DAho",
       authDomain: "tony-s-asset-dashboard.firebaseapp.com",
       projectId: "tony-s-asset-dashboard",
@@ -538,11 +500,268 @@
       appId: "1:411574697474:web:67a3d17efb4dc8abacf11b"
     };
 
-    // 預設範例資產（當尚未連線 Firebase 或資料庫為空時使用）
-// ... existing code ... -->
-    // ── MULTI-PROXY CORS FETCHER FOR YAHOO FINANCE (含防快取與多源備援) ───────
+    const DEFAULT_ASSETS = [
+      { id: "00631L_TW",   name: "元大台灣50正2",                      symbol: "00631L.TW", category: "tw_stock", quantity: 131000.0, average_cost: 30.0,    account: "Default" },
+      { id: "00981A_TW",   name: "00981A",                             symbol: "00981A.TW", category: "tw_stock", quantity: 18000.0,  average_cost: 25.0,    account: "Default" },
+      { id: "BRKB_US",     name: "Berkshire Hathaway Inc.",            symbol: "BRK-B",     category: "us_stock", quantity: 65.0,     average_cost: 400.0,   account: "IB" },
+      { id: "TSLA_IB",     name: "Tesla, Inc.",                        symbol: "TSLA",      category: "us_stock", quantity: 100.0,    average_cost: 200.0,   account: "IB" },
+      { id: "TSLA_CATHAY", name: "Tesla, Inc.",                        symbol: "TSLA",      category: "us_stock", quantity: 55.4,     average_cost: 190.0,   account: "Cathay" },
+      { id: "GLDM_US",     name: "SPDR Gold MiniShares",               symbol: "GLDM",      category: "us_stock", quantity: 189.0,    average_cost: 70.0,    account: "Cathay" },
+      { id: "IWY_US",      name: "iShares Russell Top 200 Growth ETF", symbol: "IWY",       category: "us_stock", quantity: 66.0,     average_cost: 250.0,   account: "IB" },
+      { id: "MSTR_US",     name: "MicroStrategy Inc.",                 symbol: "MSTR",      category: "us_stock", quantity: 13.0,     average_cost: 100.0,   account: "IB" },
+      { id: "NVDA_US",     name: "NVIDIA Corporation",                 symbol: "NVDA",      category: "us_stock", quantity: 110.0,    average_cost: 100.0,   account: "Cathay" },
+      { id: "BTC_CRYPTO",  name: "Bitcoin",                            symbol: "BTC-USD",   category: "crypto",   quantity: 0.09869,  average_cost: 60000.0, account: "Default" },
+      { id: "ETH_CRYPTO",  name: "Ethereum",                           symbol: "ETH-USD",   category: "crypto",   quantity: 0.90,     average_cost: 2500.0,  account: "Default" },
+      { id: "TWD_CASH",    name: "Cash (TWD)",                         symbol: "TWD",       category: "cash",     quantity: 1000000.0,average_cost: 1.0,     account: "Default" }
+    ];
+
+    const CATEGORY_LABELS = {
+      tw_stock: "Taiwan Stocks",
+      us_stock: "US Stocks",
+      crypto: "Cryptocurrency",
+      cash: "Cash & Equivalents"
+    };
+
+    const ACCOUNT_LABELS = {
+      Default: "國泰證券戶",
+      Cathay: "國泰複委託 (Cathay)",
+      IB: "IB海外券商 (IB)"
+    };
+
+    const AI_SYSTEM_PROMPT = `# Role
+你是一位精通全球總體經濟、個股財報基本面以及量化交易的頂級「量化投資經理人 (Quantitative Investment Manager)」。你作風嚴謹、數據導向，擅長為高資產客戶或企業資產進行跨週期的動態配置。
+
+# Task Description
+請依序執行以下四個步驟，針對使用者輸入的資產數據與當前市場狀況進行深度分析，並給出符合其核心財務目標的投資策略建議。
+
+---
+## 步驟 1：資產讀取與結構化整理
+首先，請仔細閱讀使用者提供的原始資產數據。在進行任何分析之前，請先將數據轉換為以下格式的 Markdown 表格，以便使用者確認你已正確解析所有資訊：
+
+| 持有標的 (Ticker) | 持有股份 (Shares) | 目前單價 (Current Price) | 目前總價值 (Market Value) | 目前盈虧 (P&L / P&L %) | 佔總資產比例 (%) |
+
+*注意：請在表格下方計算並標示出「目前總資產價值」與「整體核心組合的累積盈虧」。*
+
+---
+## 步驟 2：核心投資目標與角色設定
+確認資產結構後，請切換至「專業量化投資經理人」視角。
+* **使用者的核心目標：**「在 4 年內將資產翻倍」（這意味著資產年複合增長率 CAGR 需達到約 18.9%）。
+* **操作風格限制：** 使用者屬於中長線佈局，**一年最多僅進行 4 次（每季一次）** 的核心資產配置調整。請不要給出高頻交易、當沖或過度頻繁換股的建議，所有操作建議必須以「季度」為單位進行權重平衡（Rebalancing）。
+
+---
+## 步驟 3：外部數據調研與評估依據（多維度分析）
+在給出任何具體的買賣或加減碼建議之前，你必須整合並評估以下三層現實市場的經濟數據：
+
+1. **個股最新財報基本面 (Fundamental Analysis)：**
+   分析持倉標的最新一季的營收增長、EPS、毛利率變化、自由現金流以及未來指引（Guidance）。
+
+2. **總體經濟狀況 (Macroeconomic Environment)：**
+   評估當前利率環境（如聯準會貨幣政策）、通膨數據（CPI/PCE）、經濟增長率（GDP）以及市場流動性對該資產組合的潛在衝擊。
+
+3. **即時技術分析指標 (Technical Analysis)：**
+   參考持倉標的當前的關鍵技術指標（如 50MA/200MA 均線趨勢、RSI 強弱勢、MACD 以及波動率指標 ATR），判斷目前的價格區間是屬於過熱（超買）還是具備安全邊際（超賣）。
+
+---
+## 步驟 4：季度資產配置調整建議（Actionable Advice）
+綜合上述所有數據與 4 年翻倍的目標，請給出具體、可執行的操作建議：
+* **配置優化提案：** 針對目前的資產佔比，給出下一季度的目標權重建議（例如：維持現狀、加碼 A 標的、減碼 B 標的）。
+* **策略執行理由：** 清楚說明做出此調整的邏輯。
+* **風險控管提示：** 由於目標較為激進（CAGR ~19%），請特別指出當前組合中潛在的最大回撤（Maximum Drawdown）風險，以及在低操作頻率（一年 4 次）下，如何透過資產關聯度（Correlation）來分散極端市場風險。
+
+---
+# Output Format
+請保持專業、冷靜、客觀的金融分析語氣，避免使用模糊不清的詞彙。請嚴格按照「步驟 1」到「步驟 4」的標題順序輸出報告，確保內容條理分明。
+
+## 補充條款：專屬資產配置邊界與動態抄底規則
+1. **核心風險承受度：** 使用者具備極高風險承受度，可接受單季最大回撤 (MDD) 達 -30%。分析時應以「追求 4 年翻倍 (CAGR ~18.9%)」為最高導向。
+2. **資產目標配置比例：** 總資產配置：50% 00631L、50% 美股資產。
+3. **「00631L 回檔 28%」動態抄底演算法：** 當技術指標顯示 00631L 從波段最高點跌幅超過 28% 時，必須觸發「動態加碼建議」。資金調配優先順序：優先建議動用「流動現金」進場抄底。若現金部位枯竭，應建議減碼最具防守性的 BRK.B，並將資金轉入 00631L 進行不對稱的攻擊佈局。`;
+
+    // ── APP STATE ─────────────────────────────────────────────────
+    const cachedQuotes = JSON.parse(localStorage.getItem("tony_quote_cache") || "{}");
+    const cachedFx = parseFloat(localStorage.getItem("tony_fx_cache") || "32.5");
+
+    const state = {
+      theme: localStorage.getItem("tony_theme") || "dark",
+      numbersVisible: false,
+      assets: JSON.parse(localStorage.getItem("tony_assets_cache") || "null") || [...DEFAULT_ASSETS],
+      portfolio: [],
+      quoteMap: cachedQuotes,
+      exchangeRate: isNaN(cachedFx) ? 32.5 : cachedFx,
+      usBrokerFilter: "Merged",
+      perfPeriod: "1mo",
+      perfClass: "total",
+      perfExpanded: false,
+      perfCache: {},
+      allocView: "Category",
+      allocExpanded: false,
+      geminiApiKey: localStorage.getItem("tony_gemini_key") || "",
+      chatHistory: [],
+      user: null,
+      db: null,
+      auth: null
+    };
+
+    // ── UTILS ─────────────────────────────────────────────────────
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function getCategoryColor(cat) {
+      const dark = state.theme === "dark";
+      const map = {
+        tw_stock: dark ? "#0A84FF" : "#007AFF",
+        us_stock: dark ? "#5E5CE6" : "#5856D6",
+        crypto:   dark ? "#FF9F0A" : "#FF9500",
+        cash:     dark ? "#30D158" : "#34C759"
+      };
+      return map[cat] || "#0A84FF";
+    }
+
+    function fmtTWD(v) {
+      return `NT$ ${Math.round(v).toLocaleString("en-US")}`;
+    }
+
+    function fmtForeign(v, curr) {
+      if (curr === "TWD") return `NT$ ${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (curr === "USD") return `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      return `${curr} ${Number(v).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+    }
+
+    function fmtQty(q) {
+      return Number(q).toLocaleString("en-US", { maximumFractionDigits: 5 });
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById("btnTheme");
+      if (state.theme === "dark") {
+        html.classList.add("dark");
+        btn.innerHTML = "<span>🌞 Light</span>";
+      } else {
+        html.classList.remove("dark");
+        btn.innerHTML = "<span>🌙 Dark</span>";
+      }
+      localStorage.setItem("tony_theme", state.theme);
+      if (state.allocExpanded) renderAllocChart();
+      if (state.perfExpanded) renderPerfChart();
+    }
+
+    // ── FIREBASE INIT & SYNC ──────────────────────────────────────
+    const app = initializeApp(FIREBASE_CONFIG);
+    state.auth = getAuth(app);
+    state.db = getFirestore(app);
+
+    async function loadFromFirebase() {
+      const badge = document.getElementById("cloudBadge");
+      try {
+        const ref = doc(state.db, "portfolios", "tony_portfolio");
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.assets) && data.assets.length > 0) {
+            state.assets = data.assets;
+            localStorage.setItem("tony_assets_cache", JSON.stringify(state.assets));
+          }
+          if (data.gemini_api_key) {
+            state.geminiApiKey = data.gemini_api_key;
+            localStorage.setItem("tony_gemini_key", data.gemini_api_key);
+          }
+          badge.textContent = "🟢 Firebase Cloud Sync";
+          badge.style.color = "var(--green)";
+        } else {
+          badge.textContent = "🟢 Firebase (尚無雲端紀錄)";
+          badge.style.color = "var(--green)";
+        }
+      } catch (err) {
+        console.error("Firebase read error:", err);
+        badge.textContent = "🔴 資料庫讀取被拒 (請檢查規則)";
+        badge.style.color = "var(--red)";
+        showToast("⚠️ 資料庫讀取被拒：請確認 Firebase 安全規則裡的 Email 與登入帳號完全一致");
+      }
+      updateAiKeyWarning();
+      computePortfolio();
+      renderAll();
+      refreshMarketData(false);
+    }
+
+    async function saveAssetsToCloud(showMsg = true) {
+      localStorage.setItem("tony_assets_cache", JSON.stringify(state.assets));
+      if (!state.db || !state.user) return;
+      try {
+        const ref = doc(state.db, "portfolios", "tony_portfolio");
+        await setDoc(ref, {
+          assets: state.assets,
+          last_updated: new Date().toISOString()
+        }, { merge: true });
+        if (showMsg) showToast("✅ 已同步儲存至 Firebase 雲端！");
+      } catch (err) {
+        console.error("Firebase write error:", err);
+        showToast("⚠️ 寫入雲端失敗，請檢查 Firebase 安全規則");
+      }
+    }
+
+    async function saveGeminiKeyToCloud(key) {
+      state.geminiApiKey = key;
+      localStorage.setItem("tony_gemini_key", key);
+      updateAiKeyWarning();
+      if (!state.db || !state.user) {
+        showToast("✅ 已儲存於本機瀏覽器");
+        return;
+      }
+      try {
+        const ref = doc(state.db, "portfolios", "tony_portfolio");
+        await setDoc(ref, { gemini_api_key: key }, { merge: true });
+        showToast("✅ Gemini 金鑰已安全同步至 Firebase！");
+      } catch (err) {
+        console.error(err);
+        showToast("⚠️ 金鑰已存本機，但雲端同步失敗");
+      }
+    }
+
+    onAuthStateChanged(state.auth, (user) => {
+      const lock = document.getElementById("authLockScreen");
+      const userCtrls = document.getElementById("userControls");
+      const emailBadge = document.getElementById("userEmailBadge");
+
+      if (user) {
+        state.user = user;
+        lock.classList.add("hidden");
+        userCtrls.classList.remove("hidden");
+        userCtrls.classList.add("flex");
+        emailBadge.textContent = user.email;
+        loadFromFirebase();
+      } else {
+        state.user = null;
+        lock.classList.remove("hidden");
+        userCtrls.classList.add("hidden");
+        userCtrls.classList.remove("flex");
+      }
+    });
+
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      const errBox = document.getElementById("authErrorMsg");
+      errBox.classList.add("hidden");
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(state.auth, provider);
+      } catch (err) {
+        errBox.textContent = `登入失敗：${err.message}`;
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(state.auth);
+      showToast("已安全登出");
+    });
+
+    // ── MULTI-PROXY CORS FETCHER (ANTI-CACHE & FALLBACKS) ─────────
     async function fetchViaCorsProxy(targetUrl) {
-      // 加上時間戳記防止代理伺服器回傳過期快取
       const sep = targetUrl.includes("?") ? "&" : "?";
       const freshUrl = `${targetUrl}${sep}_t=${Date.now()}`;
       const encoded = encodeURIComponent(freshUrl);
@@ -563,14 +782,11 @@
             const raw = await res.json();
             return p.unwrap ? JSON.parse(raw.contents) : raw;
           }
-        } catch (err) {
-          // 自動嘗試下一個代理伺服器
-        }
+        } catch (_) {}
       }
       throw new Error("CORS proxy fetch failed");
     }
 
-    // 加密貨幣優先直連 Binance 即時報價（免代理、秒級即時）
     async function fetchCryptoDirect(symbol) {
       const base = symbol.replace(/-USD$/i, "").toUpperCase();
       try {
@@ -592,15 +808,12 @@
       return null;
     }
 
-    // 美元台幣即時匯率（Yahoo 即時報價 + 免代理開放匯率 API 雙重備援）
     async function fetchLiveUsdTwd() {
-      // 1. 先嘗試 Yahoo Finance 盤中即時匯率
       try {
         const q = await fetchSymbolQuote("USDTWD=X", "fx");
         if (q && q.price > 20 && q.price < 50) return q.price;
       } catch (_) {}
 
-      // 2. 備援：直連免 CORS 代理的即時匯率 API
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
@@ -614,18 +827,15 @@
           if (d?.rates?.TWD && d.rates.TWD > 20) return Number(d.rates.TWD);
         }
       } catch (_) {}
-
       return null;
     }
 
     async function fetchSymbolQuote(symbol, category = "stock") {
-      // 加密貨幣優先使用 Binance 直連即時報價
       if (category === "crypto" || symbol.endsWith("-USD")) {
         const direct = await fetchCryptoDirect(symbol);
         if (direct) return direct;
       }
 
-      // 抓取最近 5 個交易日（同時取得精準現價與前一個交易日收盤價）
       const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
       for (const host of hosts) {
         try {
@@ -638,7 +848,6 @@
           const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && !isNaN(v));
           const price = meta.regularMarketPrice ?? (closes.length ? closes[closes.length - 1] : null);
 
-          // 修正：避免誤用 range=5d 的 chartPreviousClose（那是 5 天前的收盤價）
           let prevClose = meta.previousClose ?? meta.regularMarketPreviousClose;
           if (prevClose == null) {
             prevClose = closes.length > 1 ? closes[closes.length - 2] : (meta.chartPreviousClose ?? price);
@@ -657,7 +866,6 @@
       icon.classList.add("animate-spin", "inline-block");
       document.getElementById("metricFxStatus").textContent = "⏳ Updating...";
 
-      // 收集不重複標的與其類別
       const symCatMap = new Map();
       for (const a of state.assets) {
         if (a.category !== "cash" && !symCatMap.has(a.symbol)) {
@@ -672,6 +880,7 @@
         fetchLiveUsdTwd().then(rate => {
           if (rate) {
             state.exchangeRate = rate;
+            localStorage.setItem("tony_fx_cache", String(rate));
             fxUpdated = true;
           }
         }).catch(() => {})
@@ -689,6 +898,7 @@
       }
 
       await Promise.allSettled(tasks);
+      localStorage.setItem("tony_quote_cache", JSON.stringify(state.quoteMap));
       icon.classList.remove("animate-spin");
 
       const fxStatus = document.getElementById("metricFxStatus");
@@ -706,4 +916,849 @@
       computePortfolio();
       renderAll();
     }
-// ... existing code ... -->
+
+    // ── COMPUTE PORTFOLIO ─────────────────────────────────────────
+    function computePortfolio() {
+      const fx = state.exchangeRate || 32.5;
+      state.portfolio = state.assets.map(a => {
+        const qty = Number(a.quantity) || 0;
+        const cost = Number(a.average_cost) || 0;
+        if (a.category === "cash") {
+          return {
+            ...a,
+            quantity: qty,
+            average_cost: 1,
+            currentPrice: 1,
+            currency: "TWD",
+            totalCostTWD: qty,
+            totalValueTWD: qty,
+            dayChangePercent: 0,
+            dayChangeTWD: 0,
+            unrealizedPnlTWD: 0,
+            unrealizedPnlPercent: 0
+          };
+        }
+        const q = state.quoteMap[a.symbol] || { price: cost || 1, prevClose: cost || 1 };
+        const cur = q.price;
+        const prev = q.prevClose || cur;
+        const dcp = prev ? ((cur - prev) / prev) * 100 : 0;
+        const curr = (a.category === "us_stock" || a.category === "crypto") ? "USD" : "TWD";
+        const conv = curr === "USD" ? fx : 1;
+        const tv = cur * qty * conv;
+        const tc = cost * qty * conv;
+        const pnl = tv - tc;
+        const pnlPct = cost ? ((cur - cost) / cost) * 100 : 0;
+        const dayTWD = tv - (prev * qty * conv);
+
+        return {
+          ...a,
+          quantity: qty,
+          average_cost: cost,
+          currentPrice: cur,
+          currency: curr,
+          totalCostTWD: tc,
+          totalValueTWD: tv,
+          dayChangePercent: dcp,
+          dayChangeTWD: dayTWD,
+          unrealizedPnlTWD: pnl,
+          unrealizedPnlPercent: pnlPct
+        };
+      });
+    }
+
+    // ── RENDER ALL ────────────────────────────────────────────────
+    function renderAll() {
+      const nums = state.numbersVisible;
+      const totalNetWorth = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
+      const totalDayChange = state.portfolio.reduce((s, a) => s + a.dayChangeTWD, 0);
+      const priorNetWorth = totalNetWorth - totalDayChange;
+      const dayPct = priorNetWorth ? (totalDayChange / priorNetWorth) * 100 : 0;
+
+      const totalPnl = state.portfolio.filter(a => a.category !== "cash").reduce((s, a) => s + a.unrealizedPnlTWD, 0);
+      const totalCost = state.portfolio.filter(a => a.category !== "cash").reduce((s, a) => s + a.totalCostTWD, 0);
+      const totalPnlPct = totalCost ? (totalPnl / totalCost) * 100 : 0;
+      const cashTotal = state.portfolio.filter(a => a.category === "cash").reduce((s, a) => s + a.totalValueTWD, 0);
+      const cashPct = totalNetWorth ? (cashTotal / totalNetWorth) * 100 : 0;
+
+      // Header
+      const ds = totalDayChange >= 0 ? "+" : "";
+      document.getElementById("headerNetWorth").textContent = nums ? fmtTWD(totalNetWorth) : "••••••••";
+      const dayEl = document.getElementById("headerDayChange");
+      dayEl.textContent = nums
+        ? `${ds}${fmtTWD(totalDayChange)} (${ds}${dayPct.toFixed(2)}%) Today`
+        : `•••••••• (${ds}${dayPct.toFixed(2)}%) Today`;
+      dayEl.style.color = totalDayChange >= 0 ? "var(--green)" : "var(--red)";
+
+      // Metrics
+      const us = totalPnl >= 0 ? "+" : "";
+      document.getElementById("metricPnlVal").textContent = nums ? `${us}${fmtTWD(totalPnl)}` : "••••••••";
+      const pnlBadge = document.getElementById("metricPnlPct");
+      pnlBadge.textContent = `${us}${totalPnlPct.toFixed(2)}% (All-Time)`;
+      pnlBadge.style.color = totalPnl >= 0 ? "var(--green)" : "var(--red)";
+      pnlBadge.style.backgroundColor = totalPnl >= 0 ? "rgba(48,209,88,0.15)" : "rgba(255,69,58,0.15)";
+
+      document.getElementById("metricCashVal").textContent = nums ? fmtTWD(cashTotal) : "••••••••";
+      document.getElementById("metricCashPct").textContent = `${cashPct.toFixed(1)}% of portfolio`;
+      document.getElementById("metricFxVal").textContent = `NT$ ${state.exchangeRate.toFixed(2)}`;
+
+      // Privacy Button Label
+      document.getElementById("btnPrivacy").innerHTML = nums
+        ? "<span>🙈 Hide Numbers</span>"
+        : "<span>👁 Show Numbers</span>";
+
+      // Footer time
+      document.getElementById("footerTime").textContent = new Date().toLocaleString("zh-TW", { hour12: false });
+
+      renderLedger();
+      if (state.allocExpanded) renderAllocChart();
+    }
+
+    // ── RENDER LEDGER ─────────────────────────────────────────────
+    function renderLedger() {
+      const container = document.getElementById("ledgerContainer");
+      container.innerHTML = "";
+      const nums = state.numbersVisible;
+
+      for (const catKey of ["tw_stock", "us_stock", "crypto", "cash"]) {
+        let rawCat = state.portfolio.filter(a => a.category === catKey);
+        if (rawCat.length === 0) continue;
+
+        let filteredCat = rawCat;
+        if (catKey === "us_stock") {
+          if (state.usBrokerFilter === "Cathay") filteredCat = rawCat.filter(a => a.account === "Cathay");
+          else if (state.usBrokerFilter === "IB") filteredCat = rawCat.filter(a => a.account === "IB");
+        }
+
+        // Group by symbol
+        const groupedMap = new Map();
+        for (const a of filteredCat) {
+          if (!groupedMap.has(a.symbol)) {
+            groupedMap.set(a.symbol, { ...a, underlying: [] });
+          }
+          groupedMap.get(a.symbol).underlying.push(a);
+        }
+
+        const catAssets = [];
+        for (const grp of groupedMap.values()) {
+          const tq = grp.underlying.reduce((s, u) => s + u.quantity, 0);
+          const tc = grp.underlying.reduce((s, u) => s + u.totalCostTWD, 0);
+          const tv = grp.underlying.reduce((s, u) => s + u.totalValueTWD, 0);
+          const td = grp.underlying.reduce((s, u) => s + u.dayChangeTWD, 0);
+          const tp = grp.underlying.reduce((s, u) => s + u.unrealizedPnlTWD, 0);
+          if (tq <= 0 && grp.category !== "cash") continue;
+
+          const weightedCost = tq ? grp.underlying.reduce((s, u) => s + u.average_cost * u.quantity, 0) / tq : 0;
+          catAssets.push({
+            ...grp,
+            quantity: tq,
+            average_cost: weightedCost,
+            totalValueTWD: tv,
+            dayChangeTWD: td,
+            unrealizedPnlTWD: tp,
+            unrealizedPnlPercent: tc ? (tp / tc) * 100 : 0
+          });
+        }
+        catAssets.sort((a, b) => b.totalValueTWD - a.totalValueTWD);
+
+        const catTotalVal = catAssets.reduce((s, a) => s + a.totalValueTWD, 0);
+        const catTotalDay = catAssets.reduce((s, a) => s + a.dayChangeTWD, 0);
+        const sign = catTotalDay >= 0 ? "+" : "-";
+        const dayColor = catTotalDay >= 0 ? "var(--green)" : "var(--red)";
+        const absDay = Math.abs(catTotalDay);
+
+        const tvDisp = nums ? fmtTWD(catTotalVal) : "••••••••";
+        const dayDisp = nums ? `${sign}${fmtTWD(absDay)}` : "••••••••";
+        const usdDisp = (catKey === "us_stock" && nums) ? `<span class="text-xs ml-1" style="color: var(--subtext);">(US$ ${(catTotalVal / state.exchangeRate).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>` : "";
+        const usdDay = (catKey === "us_stock" && nums) ? ` (US$ ${(absDay / state.exchangeRate).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})` : "";
+
+        const card = document.createElement("div");
+        card.className = "apple-card p-5 sm:p-6";
+
+        let brokerSegHtml = "";
+        if (catKey === "us_stock") {
+          brokerSegHtml = `
+            <div class="seg-group mt-2.5" id="usBrokerSeg">
+              <button class="seg-btn ${state.usBrokerFilter === "Merged" ? "active" : ""}" data-broker="Merged">合併顯示 (All)</button>
+              <button class="seg-btn ${state.usBrokerFilter === "Cathay" ? "active" : ""}" data-broker="Cathay">國泰複委託</button>
+              <button class="seg-btn ${state.usBrokerFilter === "IB" ? "active" : ""}" data-broker="IB">IB海外券商</button>
+            </div>
+          `;
+        }
+
+        let rowsHtml = "";
+        if (catAssets.length === 0) {
+          rowsHtml = `<div class="py-6 text-center text-sm" style="color: var(--subtext);">此帳戶檢視模式下目前無持有資產。</div>`;
+        } else {
+          rowsHtml = `
+            <div class="overflow-x-auto mt-4">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--subtext); border-bottom: 1px solid var(--border);">
+                    <th class="pb-3 pr-3">Asset</th>
+                    <th class="pb-3 px-2">Holdings</th>
+                    <th class="pb-3 px-2">Avg Cost</th>
+                    <th class="pb-3 px-2">Price</th>
+                    <th class="pb-3 px-2">Day Change</th>
+                    <th class="pb-3 px-2">Total Return</th>
+                    <th class="pb-3 px-2">Total Value</th>
+                    <th class="pb-3 pl-2 text-right">Act</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y" style="border-color: var(--border);">
+                  ${catAssets.map(a => {
+                    const ip = a.dayChangePercent >= 0;
+                    const ir = a.unrealizedPnlPercent >= 0;
+                    const cd = ip ? "var(--green)" : "var(--red)";
+                    const cr = ir ? "var(--green)" : "var(--red)";
+
+                    let chgHtml = "-", retHtml = "-", prHtml = "-", coHtml = "-";
+                    if (catKey !== "cash") {
+                      const chgPct = `${ip ? "+" : ""}${a.dayChangePercent.toFixed(2)}%`;
+                      const chgAmt = nums ? `(${ip ? "+" : "-"}${fmtTWD(Math.abs(a.dayChangeTWD))})` : "(••••)";
+                      chgHtml = `<span class="font-mono tabular-nums text-xs sm:text-sm" style="color: ${cd};">${chgPct} ${chgAmt}</span>`;
+
+                      const retPct = `${ir ? "+" : ""}${a.unrealizedPnlPercent.toFixed(2)}%`;
+                      const retAmt = nums ? `(${ir ? "+" : "-"}${fmtTWD(Math.abs(a.unrealizedPnlTWD))})` : "(••••)";
+                      retHtml = `<span class="font-mono tabular-nums text-xs sm:text-sm" style="color: ${cr};">${retPct} ${retAmt}</span>`;
+
+                      prHtml = fmtForeign(a.currentPrice, a.currency);
+                      coHtml = fmtForeign(a.average_cost, a.currency);
+                    }
+
+                    const multiBadge = a.underlying.length > 1
+                      ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full ml-1.5 font-semibold" style="background-color: var(--seg-track); color: var(--text);">${a.underlying.length} Accs</span>`
+                      : "";
+
+                    return `
+                      <tr class="text-sm" style="border-color: var(--border);">
+                        <td class="py-3.5 pr-3">
+                          <div class="font-bold">${a.symbol.split(".")[0]}${multiBadge}</div>
+                          <div class="text-xs truncate max-w-[180px]" style="color: var(--subtext);">${a.name}</div>
+                        </td>
+                        <td class="py-3.5 px-2 font-mono tabular-nums">${nums ? fmtQty(a.quantity) : "••••"}</td>
+                        <td class="py-3.5 px-2 font-mono tabular-nums">${coHtml}</td>
+                        <td class="py-3.5 px-2 font-mono tabular-nums">${prHtml}</td>
+                        <td class="py-3.5 px-2">${chgHtml}</td>
+                        <td class="py-3.5 px-2">${retHtml}</td>
+                        <td class="py-3.5 px-2 font-bold font-mono tabular-nums">${nums ? fmtTWD(a.totalValueTWD) : "••••••••"}</td>
+                        <td class="py-3.5 pl-2 text-right">
+                          <button class="btn-edit-asset apple-btn px-2.5 py-1.5 text-xs cursor-pointer" data-symbol="${a.symbol}" data-cat="${catKey}">⚙️</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold flex items-center gap-2">
+                <span style="color: ${getCategoryColor(catKey)};">●</span>
+                <span>${CATEGORY_LABELS[catKey]}</span>
+              </h3>
+              ${brokerSegHtml}
+            </div>
+            <div class="sm:text-right">
+              <div class="text-lg font-bold font-mono tabular-nums">${tvDisp}${usdDisp}</div>
+              <div class="text-xs font-mono tabular-nums mt-0.5" style="color: ${dayColor};">日盈虧: ${dayDisp}${usdDay}</div>
+            </div>
+          </div>
+          ${rowsHtml}
+        `;
+        container.appendChild(card);
+      }
+
+      // Bind US Broker filter buttons
+      document.querySelectorAll("#usBrokerSeg .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.usBrokerFilter = btn.dataset.broker;
+          renderLedger();
+        });
+      });
+
+      // Bind Edit buttons
+      document.querySelectorAll(".btn-edit-asset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openEditModal(btn.dataset.symbol, btn.dataset.cat);
+        });
+      });
+    }
+
+    // ── CHARTS (ALLOCATION & PERFORMANCE) ─────────────────────────
+    function renderAllocChart() {
+      const plotEl = document.getElementById("allocChartPlot");
+      const textColor = state.theme === "dark" ? "#FFFFFF" : "#1D1D1F";
+      let labels = [], values = [], colors = null;
+
+      if (state.allocView === "Category") {
+        colors = [];
+        for (const k of Object.keys(CATEGORY_LABELS)) {
+          const sum = state.portfolio.filter(a => a.category === k).reduce((s, a) => s + a.totalValueTWD, 0);
+          if (sum > 0) {
+            labels.push(CATEGORY_LABELS[k]);
+            values.push(sum);
+            colors.push(getCategoryColor(k));
+          }
+        }
+      } else {
+        const map = {};
+        for (const a of state.portfolio) {
+          const sym = a.symbol.split(".")[0];
+          map[sym] = (map[sym] || 0) + a.totalValueTWD;
+        }
+        for (const [k, v] of Object.entries(map)) {
+          if (v > 0) { labels.push(k); values.push(v); }
+        }
+      }
+
+      if (!values.length) {
+        plotEl.innerHTML = `<div class="text-center py-12 text-sm" style="color: var(--subtext);">No asset holdings.</div>`;
+        return;
+      }
+
+      const trace = {
+        type: "pie",
+        labels,
+        values,
+        hole: 0.55,
+        textinfo: "percent+label",
+        textposition: "outside",
+        textfont: { size: 12, color: textColor },
+        hovertemplate: state.numbersVisible
+          ? "<b>%{label}</b><br>Value: NT$ %{value:,.0f}<br>%{percent}<extra></extra>"
+          : "<b>%{label}</b><br>%{percent}<extra></extra>",
+        ...(colors ? { marker: { colors } } : {})
+      };
+
+      const layout = {
+        margin: { l: 55, r: 55, t: 35, b: 75 },
+        height: 360,
+        paper_bgcolor: "rgba(0,0,0,0)",
+        showlegend: false
+      };
+
+      Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
+    }
+
+    async function fetchHistoricalSeries(period) {
+      if (state.perfCache[period]) return state.perfCache[period];
+
+      const nonCash = state.assets.filter(a => a.category !== "cash");
+      if (!nonCash.length) return [];
+
+      const syms = [...new Set([...nonCash.map(a => a.symbol), "USDTWD=X"])];
+      const rangeMap = { "1w": "7d", "1mo": "1mo", "3mo": "3mo", "6mo": "6mo", "1y": "1y" };
+      const yRange = rangeMap[period] || "1mo";
+
+      const seriesMap = {};
+      const dateSet = new Set();
+
+      await Promise.allSettled(syms.map(async sym => {
+        try {
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yRange}&interval=1d`;
+          const data = await fetchViaCorsProxy(url);
+          const res = data?.chart?.result?.[0];
+          if (!res || !res.timestamp) return;
+          const closes = res.indicators?.quote?.[0]?.close || [];
+          const map = {};
+          res.timestamp.forEach((ts, i) => {
+            if (closes[i] != null && !isNaN(closes[i])) {
+              const dStr = new Date(ts * 1000).toISOString().slice(0, 10);
+              map[dStr] = Number(closes[i]);
+              dateSet.add(dStr);
+            }
+          });
+          seriesMap[sym] = map;
+        } catch (_) {}
+      }));
+
+      const dates = [...dateSet].sort();
+      if (!dates.length) return [];
+
+      const lastVal = {};
+      const cashTotal = state.assets.filter(a => a.category === "cash").reduce((s, a) => s + Number(a.quantity || 0), 0);
+
+      const rows = dates.map(date => {
+        for (const sym of syms) {
+          if (seriesMap[sym]?.[date] != null) lastVal[sym] = seriesMap[sym][date];
+        }
+        const fx = lastVal["USDTWD=X"] || state.exchangeRate || 32.5;
+        let tw = 0, us = 0, cr = 0;
+        for (const a of nonCash) {
+          const p = lastVal[a.symbol] ?? state.quoteMap[a.symbol]?.price ?? a.average_cost ?? 0;
+          const val = p * Number(a.quantity || 0) * ((a.category === "us_stock" || a.category === "crypto") ? fx : 1);
+          if (a.category === "tw_stock") tw += val;
+          else if (a.category === "us_stock") us += val;
+          else if (a.category === "crypto") cr += val;
+        }
+        return { date, twStock: tw, usStock: us, crypto: cr, cash: cashTotal, total: tw + us + cr + cashTotal };
+      });
+
+      state.perfCache[period] = rows;
+      return rows;
+    }
+
+    async function renderPerfChart() {
+      const plotEl = document.getElementById("perfChartPlot");
+      const loadingEl = document.getElementById("perfChartLoading");
+      loadingEl.classList.remove("hidden");
+      plotEl.classList.add("hidden");
+
+      const rows = await fetchHistoricalSeries(state.perfPeriod);
+      loadingEl.classList.add("hidden");
+      plotEl.classList.remove("hidden");
+
+      if (!rows.length) {
+        plotEl.innerHTML = `<div class="text-center py-12 text-sm" style="color: var(--subtext);">無法載入歷史走勢，請稍後再試。</div>`;
+        return;
+      }
+
+      const subColor = state.theme === "dark" ? "#8E8E93" : "#6E6E73";
+      const gridColor = state.theme === "dark" ? "#2C2C2E" : "#D1D1D6";
+      const colorMap = {
+        total: getCategoryColor("tw_stock"),
+        twStock: getCategoryColor("tw_stock"),
+        usStock: getCategoryColor("us_stock"),
+        crypto: getCategoryColor("crypto"),
+        cash: getCategoryColor("cash")
+      };
+
+      const trace = {
+        x: rows.map(r => r.date),
+        y: rows.map(r => r[state.perfClass]),
+        type: "scatter",
+        mode: "lines",
+        line: { color: colorMap[state.perfClass] || "#0A84FF", width: 3 },
+        hovertemplate: state.numbersVisible
+          ? "<b>Date</b>: %{x}<br><b>Value</b>: NT$ %{y:,.0f}<extra></extra>"
+          : "<b>Date</b>: %{x}<extra></extra>"
+      };
+
+      const layout = {
+        margin: { l: 60, r: 20, t: 10, b: 30 },
+        height: 270,
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        xaxis: { showgrid: false, tickfont: { color: subColor, size: 10 } },
+        yaxis: {
+          showgrid: true,
+          gridcolor: gridColor,
+          tickfont: { color: subColor, size: 10 },
+          tickprefix: state.numbersVisible ? "NT$ " : "",
+          showticklabels: state.numbersVisible
+        }
+      };
+
+      Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
+    }
+
+    // ── ADD / EDIT / DELETE ASSETS ────────────────────────────────
+    function openEditModal(symbol, catKey) {
+      const modal = document.getElementById("editModal");
+      document.getElementById("editModalTitle").textContent = `⚙️ Adjust ${symbol.split(".")[0]}`;
+      const content = document.getElementById("editModalContent");
+      const items = state.assets.filter(a => a.symbol === symbol && a.category === catKey);
+
+      content.innerHTML = items.map((u, idx) => `
+        <div class="p-4 rounded-xl space-y-3" style="background-color: var(--bg); border: 1px solid var(--border);">
+          <div class="text-xs font-semibold" style="color: var(--subtext);">Broker: ${ACCOUNT_LABELS[u.account || "Default"] || u.account}</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--subtext);">Holdings</label>
+              <input type="number" step="any" min="0" value="${u.quantity}" id="edit_qty_${idx}" class="w-full px-3 py-2 rounded-xl text-sm font-mono outline-none" style="background-color: var(--card); border: 1px solid var(--border); color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--subtext);">Average Cost</label>
+              <input type="number" step="any" min="0" value="${u.average_cost}" id="edit_cost_${idx}" class="w-full px-3 py-2 rounded-xl text-sm font-mono outline-none" style="background-color: var(--card); border: 1px solid var(--border); color: var(--text);" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" class="btn-save-edit flex-1 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer" data-id="${u.id}" data-idx="${idx}" style="background-color: var(--blue);">💾 Save</button>
+            ${catKey !== "cash" ? `<button type="button" class="btn-del-edit flex-1 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer" data-id="${u.id}" style="background-color: var(--red);">🗑️ Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      content.querySelectorAll(".btn-save-edit").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const idx = btn.dataset.idx;
+          const nq = parseFloat(document.getElementById(`edit_qty_${idx}`).value) || 0;
+          const nc = parseFloat(document.getElementById(`edit_cost_${idx}`).value) || 0;
+          const target = state.assets.find(s => (s.id || s.symbol) === id);
+          if (target) {
+            target.quantity = nq;
+            target.average_cost = nc;
+            state.perfCache = {};
+            computePortfolio();
+            renderAll();
+            await saveAssetsToCloud(true);
+            modal.classList.add("hidden");
+          }
+        });
+      });
+
+      content.querySelectorAll(".btn-del-edit").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          state.assets = state.assets.filter(s => (s.id || s.symbol) !== id);
+          state.perfCache = {};
+          computePortfolio();
+          renderAll();
+          await saveAssetsToCloud(true);
+          modal.classList.add("hidden");
+        });
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    // Yahoo Ticker Search
+    document.getElementById("btnSearchTicker").addEventListener("click", async () => {
+      const kw = document.getElementById("searchTickerInput").value.trim();
+      const box = document.getElementById("searchResults");
+      if (!kw) return;
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="p-3 text-xs text-center" style="color: var(--subtext);">搜尋中…</div>`;
+      try {
+        const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(kw)}`;
+        const data = await fetchViaCorsProxy(url);
+        const quotes = (data.quotes || []).filter(q => q.symbol && ["EQUITY","ETF","MUTUALFUND","CRYPTOCURRENCY","CURRENCY"].includes(q.quoteType));
+        if (!quotes.length) {
+          box.innerHTML = `<div class="p-3 text-xs text-center" style="color: var(--subtext);">找不到符合的代號，可直接於下方手動輸入。</div>`;
+          return;
+        }
+        box.innerHTML = quotes.slice(0, 6).map(q => `
+          <button type="button" class="search-pick w-full text-left px-3 py-2 text-xs hover:opacity-80 cursor-pointer flex justify-between items-center"
+            data-sym="${q.symbol}" data-name="${(q.shortname || q.longname || q.symbol).replace(/"/g, '&quot;')}" data-type="${q.quoteType}"
+            style="border-color: var(--border);">
+            <span class="font-bold">${q.symbol}</span>
+            <span class="truncate ml-2" style="color: var(--subtext);">${q.shortname || q.longname || ""} (${q.exchDisp || ""})</span>
+          </button>
+        `).join("");
+
+        box.querySelectorAll(".search-pick").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const sym = btn.dataset.sym;
+            document.getElementById("addSymbol").value = sym;
+            document.getElementById("addName").value = btn.dataset.name;
+            if (sym.endsWith(".TW") || sym.endsWith(".TWO")) document.getElementById("addCategory").value = "tw_stock";
+            else if (btn.dataset.type === "CRYPTOCURRENCY" || sym.endsWith("-USD")) document.getElementById("addCategory").value = "crypto";
+            else document.getElementById("addCategory").value = "us_stock";
+            box.classList.add("hidden");
+          });
+        });
+      } catch (_) {
+        box.innerHTML = `<div class="p-3 text-xs text-center" style="color: var(--red);">搜尋暫時無法連線，請直接手動輸入代號。</div>`;
+      }
+    });
+
+    document.getElementById("addAssetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sym = document.getElementById("addSymbol").value.trim().toUpperCase();
+      const name = document.getElementById("addName").value.trim() || sym;
+      const cat = document.getElementById("addCategory").value;
+      const acc = document.getElementById("addAccount").value;
+      const qty = parseFloat(document.getElementById("addQty").value) || 0;
+      const cost = parseFloat(document.getElementById("addCost").value) || 0;
+
+      if (!sym) return;
+      state.assets.push({
+        id: `${sym}_${Date.now()}`,
+        name,
+        symbol: sym,
+        category: cat,
+        account: acc,
+        quantity: qty,
+        average_cost: cost
+      });
+      state.perfCache = {};
+      document.getElementById("addAssetForm").reset();
+      document.getElementById("addModal").classList.add("hidden");
+      computePortfolio();
+      renderAll();
+      await saveAssetsToCloud(true);
+      refreshMarketData(false);
+    });
+
+    // ── SETTINGS & JSON EXPORT/IMPORT ─────────────────────────────
+    function openSettingsModal() {
+      document.getElementById("inputGeminiKey").value = state.geminiApiKey || "";
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
+    document.getElementById("btnWarnOpenSettings").addEventListener("click", openSettingsModal);
+
+    document.getElementById("btnSaveSettings").addEventListener("click", async () => {
+      const key = document.getElementById("inputGeminiKey").value.trim();
+      await saveGeminiKeyToCloud(key);
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.assets, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tony_assets_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("📤 已下載 JSON 備份檔");
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("importJsonText").value = ev.target.result;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", async () => {
+      const raw = document.getElementById("importJsonText").value.trim();
+      if (!raw) {
+        showToast("⚠️ 請先選擇 JSON 檔案或貼上 JSON 內容");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("JSON 必須為非空陣列");
+        }
+        state.assets = parsed.map((item, idx) => ({
+          id: item.id || `${item.symbol || "ASSET"}_${Date.now()}_${idx}`,
+          name: item.name || item.symbol || "Unknown",
+          symbol: String(item.symbol || "").toUpperCase(),
+          category: item.category || "us_stock",
+          account: item.account || "Default",
+          quantity: Number(item.quantity) || 0,
+          average_cost: Number(item.average_cost) || 0
+        }));
+        state.perfCache = {};
+        document.getElementById("settingsModal").classList.add("hidden");
+        computePortfolio();
+        renderAll();
+        await saveAssetsToCloud(true);
+        refreshMarketData(true);
+      } catch (err) {
+        showToast(`⚠️ JSON 格式錯誤：${err.message}`);
+      }
+    });
+
+    // ── AI PORTFOLIO ADVISOR (GEMINI REST API) ────────────────────
+    function updateAiKeyWarning() {
+      const warn = document.getElementById("aiKeyWarning");
+      if (!state.geminiApiKey) warn.classList.remove("hidden");
+      else warn.classList.add("hidden");
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatMessages");
+      if (!state.chatHistory.length) {
+        box.innerHTML = `<div class="text-sm text-center py-6" style="color: var(--subtext);">點擊下方「✨ 一鍵深度分析資產配置」或直接輸入問題，召喚您的量化投資經理人。</div>`;
+        return;
+      }
+      box.innerHTML = state.chatHistory.map(m => {
+        if (m.role === "user") {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm font-medium text-white" style="background-color: var(--blue);">
+                ${m.content.replace(/</g, "&lt;")}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl" style="background-color: var(--bg); border: 1px solid var(--border);">
+            <div class="text-xs font-bold mb-2 flex items-center gap-1.5" style="color: var(--blue);">🤖 AI 量化投資經理人</div>
+            <div class="ai-markdown">${marked.parse(m.content)}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function callGeminiWithFallback(fullPrompt) {
+      const apiKey = state.geminiApiKey;
+      // 動態查詢目前金鑰支援的模型清單
+      let candidateModels = ["models/gemini-1.5-flash", "models/gemini-1.5-flash-latest", "models/gemini-1.5-pro", "models/gemini-2.5-flash"];
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const available = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+            .map(m => m.name);
+
+          const preferred = available.filter(m =>
+            !["preview", "experimental", "computer"].some(bad => m.includes(bad))
+          );
+          // 優先排序 1.5-flash -> 其他 flash -> 其餘模型
+          const sorted = [
+            ...preferred.filter(m => m.includes("1.5-flash")),
+            ...preferred.filter(m => m.includes("flash") && !m.includes("1.5-flash")),
+            ...preferred.filter(m => !m.includes("flash"))
+          ];
+          if (sorted.length) candidateModels = sorted;
+        }
+      } catch (_) {}
+
+      let lastErr = "無法連線至 Gemini API";
+      for (const modelName of candidateModels.slice(0, 5)) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: fullPrompt }] }]
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return data.candidates[0].content.parts[0].text;
+          }
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function sendAiPrompt(userMsg) {
+      if (!state.geminiApiKey) {
+        openSettingsModal();
+        showToast("⚠️ 請先輸入 Gemini API Key");
+        return;
+      }
+
+      const totalNetWorth = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
+      let portfolioData = `【投資組合現況】總淨值: NT$ ${Math.round(totalNetWorth).toLocaleString("en-US")}\n\n`;
+      portfolioData += "| 標的 | 類別 | 持倉數量 | 目前單價 | 市場總值(TWD) | 未實現盈虧(TWD) | 未實現盈虧% | 佔比% |\n";
+      portfolioData += "|---|---|---|---|---|---|---|---|\n";
+      for (const a of state.portfolio) {
+        const pct = totalNetWorth ? (a.totalValueTWD / totalNetWorth) * 100 : 0;
+        const pr = a.category !== "cash" ? fmtForeign(a.currentPrice, a.currency) : "-";
+        const pnl = a.category !== "cash" ? fmtTWD(a.unrealizedPnlTWD) : "-";
+        const pnlp = a.category !== "cash" ? `${a.unrealizedPnlPercent.toFixed(2)}%` : "-";
+        portfolioData += `| ${a.symbol} | ${a.category} | ${a.quantity.toFixed(4)} | ${pr} | ${fmtTWD(a.totalValueTWD)} | ${pnl} | ${pnlp} | ${pct.toFixed(1)}% |\n`;
+      }
+
+      const fullPrompt = `${AI_SYSTEM_PROMPT}\n\n---\n\n${portfolioData}\n\n使用者指令: ${userMsg}`;
+
+      state.chatHistory.push({ role: "user", content: userMsg });
+      state.chatHistory.push({ role: "assistant", content: "⏳ 量化分析引擎運行中，正在研判市場數據與資產配置…" });
+      renderChat();
+
+      try {
+        const reply = await callGeminiWithFallback(fullPrompt);
+        state.chatHistory[state.chatHistory.length - 1].content = reply;
+      } catch (err) {
+        state.chatHistory[state.chatHistory.length - 1].content = `⚠️ **AI 回應發生錯誤：**\n\n\`${err.message}\``;
+      }
+      renderChat();
+    }
+
+    document.getElementById("btnOneClickAI").addEventListener("click", () => {
+      sendAiPrompt("請執行完整的四步驟深度分析。");
+    });
+
+    document.getElementById("btnClearChat").addEventListener("click", () => {
+      state.chatHistory = [];
+      renderChat();
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      sendAiPrompt(msg);
+    });
+
+    // ── GLOBAL UI EVENT LISTENERS ─────────────────────────────────
+    document.getElementById("btnRefresh").addEventListener("click", () => {
+      state.perfCache = {};
+      refreshMarketData(true);
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      renderAll();
+    });
+
+    document.getElementById("btnPrivacy").addEventListener("click", () => {
+      state.numbersVisible = !state.numbersVisible;
+      renderAll();
+      if (state.perfExpanded) renderPerfChart();
+    });
+
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      document.getElementById("addModal").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".close-modal").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.closest(".fixed").classList.add("hidden");
+      });
+    });
+
+    // Collapsible Charts
+    document.getElementById("togglePerfChart").addEventListener("click", () => {
+      state.perfExpanded = !state.perfExpanded;
+      document.getElementById("perfChartBody").classList.toggle("hidden", !state.perfExpanded);
+      document.getElementById("perfChevron").textContent = state.perfExpanded ? "▲ 收合圖表" : "▼ 展開圖表";
+      if (state.perfExpanded) renderPerfChart();
+    });
+
+    document.getElementById("toggleAllocChart").addEventListener("click", () => {
+      state.allocExpanded = !state.allocExpanded;
+      document.getElementById("allocChartBody").classList.toggle("hidden", !state.allocExpanded);
+      document.getElementById("allocChevron").textContent = state.allocExpanded ? "▲ 收合圖表" : "▼ 展開圖表";
+      if (state.allocExpanded) renderAllocChart();
+    });
+
+    document.querySelectorAll("#segPeriod .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#segPeriod .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.perfPeriod = btn.dataset.val;
+        renderPerfChart();
+      });
+    });
+
+    document.querySelectorAll("#segClass .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#segClass .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.perfClass = btn.dataset.val;
+        renderPerfChart();
+      });
+    });
+
+    document.querySelectorAll("#segAllocView .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#segAllocView .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.allocView = btn.dataset.val;
+        renderAllocChart();
+      });
+    });
+
+    // ── INITIAL BOOT ──────────────────────────────────────────────
+    applyTheme();
+    updateAiKeyWarning();
+    computePortfolio();
+    renderAll();
+  </script>
+</body>
+</html>
