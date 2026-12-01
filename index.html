@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>📈Tony's Asset Dashboard</title>
+  <title>Tony's Asset Dashboard</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -97,6 +97,22 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* ── RESPONSIVE TABLE (桌面 + 手機橫向顯示完整表格含 Avg Cost) ── */
+    .ledger-desktop-table {
+      display: none;
+    }
+    .ledger-mobile-list {
+      display: block;
+    }
+    @media (min-width: 640px), (orientation: landscape) and (min-width: 540px) {
+      .ledger-desktop-table {
+        display: block;
+      }
+      .ledger-mobile-list {
+        display: none;
+      }
+    }
+
     /* ── FROSTED GLASS TOP NAVBAR ───────────────────────────────── */
     .glass-nav {
       background-color: var(--bg-glass);
@@ -176,7 +192,6 @@
       transform: scale(0.97);
     }
 
-    /* Apple Intelligence style AI button */
     .ai-cta-btn {
       background: linear-gradient(135deg, #0071E3 0%, #5E5CE6 55%, #AF52DE 100%);
       color: #FFFFFF;
@@ -344,7 +359,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
         </svg>
       </div>
-      <h1 class="text-2xl font-bold tracking-tight mb-2">📈Tony's <span style="color: var(--blue);">Assets</span></h1>
+      <h1 class="text-2xl font-bold tracking-tight mb-2">Tony's <span style="color: var(--blue);">Assets</span></h1>
       <p class="text-sm leading-relaxed mb-7" style="color: var(--subtext);">
         受 Firebase 零信任安全規則保護。<br/>請使用授權的 Google 帳號解鎖您的個人資產儀表板。
       </p>
@@ -459,7 +474,7 @@
         </div>
       </div>
 
-      <!-- Inline Visual Asset Allocation Progress Bar (Apple Storage Bar Style) -->
+      <!-- Inline Visual Asset Allocation Progress Bar -->
       <div class="mt-7 pt-5" style="border-top: 1px solid var(--border);">
         <div class="flex items-center justify-between text-xs font-medium mb-2.5" style="color: var(--subtext);">
           <span>資產配置總覽</span>
@@ -595,7 +610,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Holdings Ledger</h2>
-          <p class="text-xs mt-0.5" style="color: var(--subtext);">依市值由大到小排序，點擊右側齒輪可調整股數與成本</p>
+          <p class="text-xs mt-0.5" style="color: var(--subtext);">依市值由大到小排序，手機橫放可瀏覽完整成本欄位</p>
         </div>
 
         <!-- Category Quick Filter Pills -->
@@ -1198,13 +1213,17 @@
       }
     });
 
-    // ── MULTI-PROXY CORS FETCHER & LIVE QUOTE ENGINE ──────────────
+    // ── MULTI-PROXY CORS FETCHER (含防快取機制) ──────────────────
     async function fetchViaCorsProxy(targetUrl) {
-      const encoded = encodeURIComponent(targetUrl);
+      // 加入防快取參數，避免代理伺服器回傳昨日舊資料
+      const sep = targetUrl.includes("?") ? "&" : "?";
+      const bustedUrl = `${targetUrl}${sep}_cb=${Date.now()}`;
+      const encoded = encodeURIComponent(bustedUrl);
+
       const proxies = [
-        { url: `https://api.allorigins.win/raw?url=${encoded}`, unwrap: false },
-        { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, unwrap: false },
         { url: `https://corsproxy.io/?url=${encoded}`, unwrap: false },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, unwrap: false },
+        { url: `https://api.allorigins.win/raw?url=${encoded}`, unwrap: false },
         { url: `https://api.allorigins.win/get?url=${encoded}`, unwrap: true }
       ];
 
@@ -1213,7 +1232,7 @@
         const p = proxies[idx];
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 8000);
+          const timer = setTimeout(() => controller.abort(), 8500);
           const res = await fetch(p.url, { signal: controller.signal, cache: "no-store" });
           clearTimeout(timer);
           if (!res.ok) continue;
@@ -1230,6 +1249,7 @@
       throw new Error("CORS proxy fetch failed");
     }
 
+    // 1. 加密貨幣：免代理直連 Binance
     async function fetchCryptoDirect(symbol) {
       const base = symbol.replace(/-USD$/i, "").toUpperCase();
       try {
@@ -1252,6 +1272,7 @@
       return null;
     }
 
+    // 2. 美元台幣匯率：免代理直連雙備援
     async function fetchLiveUsdTwd() {
       try {
         const controller = new AbortController();
@@ -1289,44 +1310,85 @@
       return null;
     }
 
-    async function fetchTwStocksMisRealtime(twSymbols) {
-      const results = {};
-      if (!twSymbols.length) return results;
-      try {
-        const channels = twSymbols.map(sym => {
-          const code = sym.replace(/\.(TW|TWO)$/i, "");
-          const ex = sym.toUpperCase().endsWith(".TWO") ? "otc" : "tse";
-          return `${ex}_${code}.tw`;
-        }).join("|");
+    // 3. Yahoo Finance 即時/收盤報價（台股與美股主力）
+    // 優先抓取 1d/1m：盤中即時更新 regularMarketPrice，盤後即刻反映當日收盤價，且 chartPreviousClose 精準對應前一日收盤
+    async function fetchYahooQuote(symbol, preferIntraday = true) {
+      const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
+      const queries = preferIntraday
+        ? ["range=1d&interval=1m", "range=5d&interval=1d"]
+        : ["range=1d&interval=1m", "range=5d&interval=1d"];
 
-        const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${channels}&json=1&delay=0&_=${Date.now()}`;
-        const data = await fetchViaCorsProxy(url);
-        const arr = data?.msgArray || [];
-        for (const item of arr) {
-          const code = item.c;
-          const origSym = twSymbols.find(s => s.replace(/\.(TW|TWO)$/i, "") === code);
-          if (!origSym) continue;
+      for (const query of queries) {
+        const is1d = query.startsWith("range=1d");
+        for (const host of hosts) {
+          try {
+            const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
+            const data = await fetchViaCorsProxy(url);
+            const result = data?.chart?.result?.[0];
+            if (!result) continue;
 
-          const prevClose = parseFloat(item.y);
-          let price = parseFloat(item.z);
-          if (isNaN(price) || price <= 0) {
-            const bid = parseFloat((item.b || "").split("_")[0]);
-            const ask = parseFloat((item.a || "").split("_")[0]);
-            price = !isNaN(bid) && bid > 0 ? bid : (!isNaN(ask) && ask > 0 ? ask : prevClose);
-          }
-          if (!isNaN(price) && price > 0) {
-            results[origSym] = {
-              price,
-              prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price,
-              mode: "台股即時價"
-            };
-          }
+            const meta = result.meta || {};
+            const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && !isNaN(v));
+
+            let price = meta.regularMarketPrice;
+            if ((price == null || isNaN(price) || price <= 0) && closes.length) {
+              price = closes[closes.length - 1];
+            }
+
+            let prevClose;
+            if (is1d) {
+              prevClose = meta.chartPreviousClose ?? meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
+            } else {
+              // range=5d 時，不能用 chartPreviousClose（那是 5 天前），改用倒數第二根日K
+              if (closes.length >= 2) {
+                const lastClose = closes[closes.length - 1];
+                // 若最新價與最後一根日K非常接近，倒數第二根即為昨收；否則最後一根即為昨收
+                prevClose = (Math.abs(price - lastClose) / (lastClose || 1) < 0.0001)
+                  ? closes[closes.length - 2]
+                  : lastClose;
+              } else {
+                prevClose = meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
+              }
+            }
+
+            if (price != null && !isNaN(price) && price > 0) {
+              return {
+                price: Number(price),
+                prevClose: Number(prevClose || price),
+                mode: "Yahoo"
+              };
+            }
+          } catch (_) {}
         }
-      } catch (_) {}
-      return results;
+      }
+      return null;
     }
 
-    async function fetchTwStockFinMindClose(symbol) {
+    // 4. 台股備援 A：證交所 MIS 盤中即時價
+    async function fetchTwStockMisFallback(symbol) {
+      try {
+        const code = symbol.replace(/\.(TW|TWO)$/i, "");
+        const ex = symbol.toUpperCase().endsWith(".TWO") ? "otc" : "tse";
+        const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${ex}_${code}.tw&json=1&delay=0`;
+        const data = await fetchViaCorsProxy(url);
+        const item = data?.msgArray?.[0];
+        if (!item) return null;
+        const prevClose = parseFloat(item.y);
+        let price = parseFloat(item.z);
+        if (isNaN(price) || price <= 0) {
+          const bid = parseFloat((item.b || "").split("_")[0]);
+          const ask = parseFloat((item.a || "").split("_")[0]);
+          price = !isNaN(bid) && bid > 0 ? bid : (!isNaN(ask) && ask > 0 ? ask : prevClose);
+        }
+        if (!isNaN(price) && price > 0) {
+          return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "TWSE MIS" };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // 5. 台股備援 B：FinMind 盤後收盤價（僅作為最後備援，因 FinMind 傍晚才更新當日收盤）
+    async function fetchTwStockFinMindFallback(symbol) {
       const code = symbol.replace(/\.(TW|TWO)$/i, "");
       const start = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
       try {
@@ -1344,13 +1406,14 @@
           const price = Number(latest.close);
           const prevClose = Number(prev.close);
           if (!isNaN(price) && price > 0) {
-            return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "最新收盤價" };
+            return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "FinMind" };
           }
         }
       } catch (_) {}
       return null;
     }
 
+    // 6. 美股直連：Finnhub（若有設定 API Key）
     async function fetchUsStockFinnhub(symbol) {
       if (!state.finnhubApiKey) return null;
       try {
@@ -1368,43 +1431,7 @@
       return null;
     }
 
-    async function fetchYahooQuote(symbol, isMarketOpen = false) {
-      const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
-      const query = isMarketOpen ? "range=1d&interval=1m" : "range=5d&interval=1d";
-
-      for (const host of hosts) {
-        try {
-          const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
-          const data = await fetchViaCorsProxy(url);
-          const result = data?.chart?.result?.[0];
-          if (!result) continue;
-
-          const meta = result.meta || {};
-          const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && !isNaN(v));
-
-          let price, prevClose;
-          if (isMarketOpen) {
-            price = meta.regularMarketPrice ?? (closes.length ? closes[closes.length - 1] : null);
-            prevClose = meta.chartPreviousClose ?? meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
-          } else {
-            price = closes.length ? closes[closes.length - 1] : meta.regularMarketPrice;
-            prevClose = closes.length > 1
-              ? closes[closes.length - 2]
-              : (meta.previousClose ?? meta.regularMarketPreviousClose ?? meta.chartPreviousClose ?? price);
-          }
-
-          if (price != null && !isNaN(price) && price > 0) {
-            return {
-              price: Number(price),
-              prevClose: Number(prevClose || price),
-              mode: isMarketOpen ? "即時價" : "最新收盤價"
-            };
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
+    // 統一單一標的報價路由器
     async function fetchSymbolQuote(symbol, category, marketStatus) {
       if (category === "crypto" || symbol.endsWith("-USD")) {
         const direct = await fetchCryptoDirect(symbol);
@@ -1413,11 +1440,16 @@
       }
 
       if (category === "tw_stock") {
-        if (!marketStatus.twOpen) {
-          const fm = await fetchTwStockFinMindClose(symbol);
-          if (fm) return fm;
+        // 台股無論盤中或剛收盤，Yahoo 1d/1m 都是最快反映當日即時市價與當日收盤價的來源
+        const yq = await fetchYahooQuote(symbol, true);
+        if (yq) return yq;
+        // 備援 1：若盤中 Yahoo 暫時受限，嘗試證交所 MIS
+        if (marketStatus.twOpen) {
+          const mis = await fetchTwStockMisFallback(symbol);
+          if (mis) return mis;
         }
-        return await fetchYahooQuote(symbol, marketStatus.twOpen);
+        // 備援 2：最後備援 FinMind
+        return await fetchTwStockFinMindFallback(symbol);
       }
 
       if (category === "us_stock") {
@@ -1453,6 +1485,7 @@
       let fetchedCount = 0;
       let fxUpdated = false;
 
+      // 先更新匯率
       try {
         const rate = await fetchLiveUsdTwd();
         if (rate) {
@@ -1462,28 +1495,11 @@
         }
       } catch (_) {}
 
-      const pendingEntries = [];
-      const twOpenSymbols = [];
-      for (const [sym, cat] of symCatMap.entries()) {
-        if (cat === "tw_stock" && marketStatus.twOpen) twOpenSymbols.push(sym);
-        else pendingEntries.push([sym, cat]);
-      }
-
-      if (twOpenSymbols.length > 0) {
-        const misQuotes = await fetchTwStocksMisRealtime(twOpenSymbols);
-        for (const sym of twOpenSymbols) {
-          if (misQuotes[sym]) {
-            state.quoteMap[sym] = misQuotes[sym];
-            fetchedCount++;
-          } else {
-            pendingEntries.push([sym, "tw_stock"]);
-          }
-        }
-      }
-
+      // 分批更新各檔報價（每批 2 檔，避免免費代理觸發限流）
+      const entries = [...symCatMap.entries()];
       const batchSize = 2;
-      for (let i = 0; i < pendingEntries.length; i += batchSize) {
-        const batch = pendingEntries.slice(i, i + batchSize);
+      for (let i = 0; i < entries.length; i += batchSize) {
+        const batch = entries.slice(i, i + batchSize);
         await Promise.allSettled(
           batch.map(async ([sym, cat]) => {
             const q = await fetchSymbolQuote(sym, cat, marketStatus);
@@ -1495,8 +1511,8 @@
         );
         computePortfolio();
         renderAll();
-        if (i + batchSize < pendingEntries.length) {
-          await new Promise(r => setTimeout(r, 250));
+        if (i + batchSize < entries.length) {
+          await new Promise(r => setTimeout(r, 200));
         }
       }
 
@@ -1522,7 +1538,7 @@
           syncBadge.textContent = `已更新 ${fetchedCount}/${symCatMap.size} 檔報價 · ${nowTime}`;
           syncBadge.style.color = "var(--orange)";
         } else {
-          syncBadge.textContent = `報價代理受限（建議至設定填入免費 Finnhub Key）`;
+          syncBadge.textContent = `報價代理受限（請稍後重試或檢查設定）`;
           syncBadge.style.color = "var(--red)";
         }
       }
@@ -1531,7 +1547,7 @@
         if (fetchedCount > 0) {
           showToast(`已成功更新 ${fetchedCount}/${symCatMap.size} 檔報價與最新匯率`);
         } else {
-          showToast("免費代理壅塞，建議至設定填入免費 Finnhub Key");
+          showToast("免費代理暫時壅塞，請稍後再試");
         }
       }
 
@@ -1674,7 +1690,7 @@
       if (state.allocExpanded) renderAllocChart();
     }
 
-    // ── RENDER LEDGER (DESKTOP TABLE + NATIVE IOS MOBILE LIST) ────
+    // ── RENDER LEDGER (桌面＋手機橫向表格 / 手機直向極簡卡片) ─────
     function renderLedger(totalNetWorth = 0) {
       const container = document.getElementById("ledgerContainer");
       container.innerHTML = "";
@@ -1726,7 +1742,6 @@
 
         const catTotalVal = catAssets.reduce((s, a) => s + a.totalValueTWD, 0);
         const catTotalDay = catAssets.reduce((s, a) => s + a.dayChangeTWD, 0);
-        const catWeight = totalNetWorth ? (catTotalVal / totalNetWorth) * 100 : 0;
         const sign = catTotalDay >= 0 ? "+" : "-";
         const dayColor = catTotalDay >= 0 ? "var(--green)" : "var(--red)";
         const absDay = Math.abs(catTotalDay);
@@ -1755,20 +1770,20 @@
         if (catAssets.length === 0) {
           contentHtml = `<div class="py-10 text-center text-sm" style="color: var(--subtext);">此帳戶檢視模式下目前無持有資產。</div>`;
         } else {
-          // Desktop Table (Right-aligned numbers for effortless Apple-level financial scanning)
+          // 電腦版 & 手機打橫（Landscape）完整表格（包含 Avg Cost）
           const desktopTable = `
-            <div class="hidden md:block overflow-x-auto">
+            <div class="ledger-desktop-table overflow-x-auto">
               <table class="w-full border-collapse">
                 <thead>
                   <tr class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--subtext); border-bottom: 1px solid var(--border); background-color: var(--row-hover);">
-                    <th class="py-3 pl-6 pr-3 text-left">Asset</th>
-                    <th class="py-3 px-3 text-right">Holdings</th>
-                    <th class="py-3 px-3 text-right">Avg Cost</th>
-                    <th class="py-3 px-3 text-right">Price</th>
-                    <th class="py-3 px-3 text-right">Day Change</th>
-                    <th class="py-3 px-3 text-right">Total Return</th>
-                    <th class="py-3 px-3 text-right">Total Value</th>
-                    <th class="py-3 pl-2 pr-6 text-right w-14"></th>
+                    <th class="py-3 pl-4 md:pl-6 pr-2 md:pr-3 text-left">Asset</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Holdings</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Avg Cost</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Price</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Day Change</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Total Return</th>
+                    <th class="py-3 px-2 md:px-3 text-right">Total Value</th>
+                    <th class="py-3 pl-2 pr-4 md:pr-6 text-right w-12"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y" style="border-color: var(--border);">
@@ -1780,7 +1795,6 @@
                     const cdBg = ip ? "var(--green-bg)" : "var(--red-bg)";
                     const crBg = ir ? "var(--green-bg)" : "var(--red-bg)";
                     const shortSym = a.symbol.split(".")[0];
-                    const weightPct = totalNetWorth ? (a.totalValueTWD / totalNetWorth) * 100 : 0;
 
                     let chgHtml = `<span style="color: var(--muted);">—</span>`;
                     let retHtml = `<span style="color: var(--muted);">—</span>`;
@@ -1815,28 +1829,27 @@
                       : "";
 
                     return `
-                      <tr class="ledger-row text-sm" style="border-color: var(--border);">
-                        <td class="py-3.5 pl-6 pr-3">
-                          <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${catColor}1A; color: ${catColor};">
+                      <tr class="ledger-row text-xs md:text-sm" style="border-color: var(--border);">
+                        <td class="py-3 md:py-3.5 pl-4 md:pl-6 pr-2 md:pr-3">
+                          <div class="flex items-center gap-2.5 md:gap-3">
+                            <div class="hidden md:flex w-9 h-9 rounded-xl items-center justify-center font-bold text-xs shrink-0" style="background-color: ${catColor}1A; color: ${catColor};">
                               ${shortSym.slice(0, 4)}
                             </div>
                             <div class="min-w-0">
-                              <div class="font-bold tracking-tight flex items-center">${shortSym}${multiBadge}</div>
-                              <div class="text-xs truncate max-w-[200px]" style="color: var(--subtext);">${a.name}</div>
+                              <div class="font-bold tracking-tight flex items-center whitespace-nowrap">${shortSym}${multiBadge}</div>
+                              <div class="hidden lg:block text-xs truncate max-w-[200px]" style="color: var(--subtext);">${a.name}</div>
                             </div>
                           </div>
                         </td>
-                        <td class="py-3.5 px-3 text-right font-mono tabular-nums">${nums ? fmtQty(a.quantity) : "••••"}</td>
-                        <td class="py-3.5 px-3 text-right">${coHtml}</td>
-                        <td class="py-3.5 px-3 text-right">${prHtml}</td>
-                        <td class="py-3.5 px-3 text-right">${chgHtml}</td>
-                        <td class="py-3.5 px-3 text-right">${retHtml}</td>
-                        <td class="py-3.5 px-3 text-right">
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right font-mono tabular-nums whitespace-nowrap">${nums ? fmtQty(a.quantity) : "••••"}</td>
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right whitespace-nowrap">${coHtml}</td>
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right whitespace-nowrap">${prHtml}</td>
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right whitespace-nowrap">${chgHtml}</td>
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right whitespace-nowrap">${retHtml}</td>
+                        <td class="py-3 md:py-3.5 px-2 md:px-3 text-right whitespace-nowrap">
                           <div class="font-bold font-mono tabular-nums">${nums ? fmtTWD(a.totalValueTWD) : "••••••••"}</div>
-                          <div class="text-[11px] font-mono tabular-nums mt-0.5" style="color: var(--subtext);">${weightPct.toFixed(1)}%</div>
                         </td>
-                        <td class="py-3.5 pl-2 pr-6 text-right">
+                        <td class="py-3 md:py-3.5 pl-2 pr-4 md:pr-6 text-right">
                           <button class="btn-edit-asset apple-btn w-8 h-8 p-0" title="調整股數與成本" data-symbol="${a.symbol}" data-cat="${catKey}">
                             ${ICONS.sliders}
                           </button>
@@ -1849,9 +1862,9 @@
             </div>
           `;
 
-          // Mobile iOS-style Grouped List (Zero horizontal scrolling!)
+          // 手機直向（Portrait）極簡卡片清單：只顯示代號、移除冗長備註與佔比標籤
           const mobileList = `
-            <div class="md:hidden divide-y" style="border-color: var(--border);">
+            <div class="ledger-mobile-list divide-y" style="border-color: var(--border);">
               ${catAssets.map(a => {
                 const ip = a.dayChangePercent >= 0;
                 const ir = a.unrealizedPnlPercent >= 0;
@@ -1859,21 +1872,20 @@
                 const cr = ir ? "var(--green)" : "var(--red)";
                 const cdBg = ip ? "var(--green-bg)" : "var(--red-bg)";
                 const shortSym = a.symbol.split(".")[0];
-                const weightPct = totalNetWorth ? (a.totalValueTWD / totalNetWorth) * 100 : 0;
+                const multiBadge = a.underlying.length > 1
+                  ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold" style="background-color: var(--bg-subtle); color: var(--subtext);">${a.underlying.length} 帳戶</span>`
+                  : "";
 
                 return `
                   <div class="p-4 space-y-2.5" style="border-color: var(--border);">
-                    <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${catColor}1A; color: ${catColor};">
                           ${shortSym.slice(0, 4)}
                         </div>
-                        <div class="min-w-0">
-                          <div class="font-bold text-sm flex items-center gap-1.5">
-                            <span>${shortSym}</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md" style="background-color: var(--bg-subtle); color: var(--subtext);">${weightPct.toFixed(1)}%</span>
-                          </div>
-                          <div class="text-xs truncate" style="color: var(--subtext);">${a.name}</div>
+                        <div class="font-bold text-base tracking-tight flex items-center gap-1.5 truncate">
+                          <span>${shortSym}</span>
+                          ${multiBadge}
                         </div>
                       </div>
                       <div class="text-right shrink-0">
@@ -1888,9 +1900,9 @@
 
                     <div class="flex items-center justify-between pt-1 text-xs" style="color: var(--subtext);">
                       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums">
-                        <span>股數: <b style="color: var(--text);">${nums ? fmtQty(a.quantity) : "••••"}</b></span>
+                        <span>股數 <b style="color: var(--text);">${nums ? fmtQty(a.quantity) : "••••"}</b></span>
                         ${catKey !== "cash" ? `
-                          <span>現價: <b style="color: var(--text);">${fmtForeign(a.currentPrice, a.currency)}</b></span>
+                          <span>現價 <b style="color: var(--text);">${fmtForeign(a.currentPrice, a.currency)}</b></span>
                           <span class="px-1.5 py-0.5 rounded font-semibold" style="background-color: ${cdBg}; color: ${cd};">今日 ${ip ? "+" : ""}${a.dayChangePercent.toFixed(2)}%</span>
                         ` : ""}
                       </div>
@@ -1907,13 +1919,13 @@
           contentHtml = desktopTable + mobileList;
         }
 
+        // 分類標題卡片：已移除分類後方的比例數字（例如 50.1% / 39.2%）
         card.innerHTML = `
           <div class="p-5 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-bottom: 1px solid var(--border);">
             <div>
               <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${catColor};"></span>
                 <h3 class="text-base sm:text-lg font-bold tracking-tight">${CATEGORY_LABELS[catKey]}</h3>
-                <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">${catWeight.toFixed(1)}%</span>
               </div>
               ${brokerSegHtml}
             </div>
@@ -1941,7 +1953,7 @@
       });
     }
 
-    // ── CHARTS (ALLOCATION & PERFORMANCE) ─────────────────────────
+    // ── CHARTS (ALLOCATION & PERFORMANCE HISTORY) ─────────────────
     function renderAllocChart() {
       const plotEl = document.getElementById("allocChartPlot");
       const textColor = state.theme === "dark" ? "#F5F5F7" : "#1D1D1F";
@@ -2006,52 +2018,171 @@
       Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
     }
 
-    async function fetchHistoricalSeries(period) {
+    // 歷史走勢專用：免代理直連（Binance / FinMind / Frankfurter）+ 美股分批限流
+    async function fetchSymbolHistory(symbol, category, period, daysBack) {
+      const startDate = new Date(Date.now() - (daysBack + 5) * 86400000).toISOString().slice(0, 10);
+      const endDate = new Date().toISOString().slice(0, 10);
+      const map = {};
+
+      // A. 匯率歷史：免代理直連 Frankfurter
+      if (symbol === "USDTWD=X") {
+        try {
+          const res = await fetch(`https://api.frankfurter.app/${startDate}..${endDate}?from=USD&to=TWD`, { cache: "no-store" });
+          if (res.ok) {
+            const d = await res.json();
+            if (d?.rates) {
+              for (const [dt, obj] of Object.entries(d.rates)) {
+                if (obj?.TWD) map[dt] = Number(obj.TWD);
+              }
+              if (Object.keys(map).length > 0) return map;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // B. 加密貨幣歷史：免代理直連 Binance Klines
+      if (category === "crypto" || symbol.endsWith("-USD")) {
+        const base = symbol.replace(/-USD$/i, "").toUpperCase();
+        const limit = Math.min(daysBack + 5, 400);
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${base}USDT&interval=1d&limit=${limit}`, { cache: "no-store" });
+          if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr) && arr.length > 0) {
+              for (const k of arr) {
+                const dt = new Date(k[0]).toISOString().slice(0, 10);
+                map[dt] = parseFloat(k[4]); // close price
+              }
+              return map;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // C. 台股歷史日K：免代理直連 FinMind（速度極快且穩定）
+      if (category === "tw_stock") {
+        const code = symbol.replace(/\.(TW|TWO)$/i, "");
+        try {
+          const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(code)}&start_date=${startDate}`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            const rows = json?.data || [];
+            if (rows.length > 0) {
+              for (const r of rows) {
+                if (r.date && r.close > 0) map[r.date] = Number(r.close);
+              }
+              return map;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // D. 美股或其他：透過 CORS 代理抓 Yahoo Finance（修正 1w -> 5d 有效參數）
+      const rangeMap = { "1w": "5d", "1mo": "1mo", "3mo": "3mo", "6mo": "6mo", "1y": "1y" };
+      const yRange = rangeMap[period] || "1mo";
+      try {
+        const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${yRange}&interval=1d`;
+        const data = await fetchViaCorsProxy(url);
+        const res = data?.chart?.result?.[0];
+        if (res && res.timestamp) {
+          const closes = res.indicators?.quote?.[0]?.close || [];
+          res.timestamp.forEach((ts, i) => {
+            if (closes[i] != null && !isNaN(closes[i])) {
+              const dt = new Date(ts * 1000).toISOString().slice(0, 10);
+              map[dt] = Number(closes[i]);
+            }
+          });
+        }
+      } catch (_) {}
+
+      return map;
+    }
+
+    async function fetchHistoricalSeries(period, onProgress) {
       if (state.perfCache[period]) return state.perfCache[period];
 
       const nonCash = state.assets.filter(a => a.category !== "cash");
       if (!nonCash.length) return [];
 
-      const syms = [...new Set([...nonCash.map(a => a.symbol), "USDTWD=X"])];
-      const rangeMap = { "1w": "7d", "1mo": "1mo", "3mo": "3mo", "6mo": "6mo", "1y": "1y" };
-      const yRange = rangeMap[period] || "1mo";
+      const daysMap = { "1w": 7, "1mo": 30, "3mo": 90, "6mo": 180, "1y": 365 };
+      const daysBack = daysMap[period] || 30;
+      const cutoffDate = new Date(Date.now() - daysBack * 86400000).toISOString().slice(0, 10);
+
+      // 去重標的與類別
+      const symCatPairs = [];
+      const seen = new Set();
+      for (const a of nonCash) {
+        if (!seen.has(a.symbol)) {
+          seen.add(a.symbol);
+          symCatPairs.push([a.symbol, a.category]);
+        }
+      }
+      symCatPairs.push(["USDTWD=X", "fx"]);
 
       const seriesMap = {};
       const dateSet = new Set();
+      let completed = 0;
 
-      await Promise.allSettled(syms.map(async sym => {
-        try {
-          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yRange}&interval=1d`;
-          const data = await fetchViaCorsProxy(url);
-          const res = data?.chart?.result?.[0];
-          if (!res || !res.timestamp) return;
-          const closes = res.indicators?.quote?.[0]?.close || [];
-          const map = {};
-          res.timestamp.forEach((ts, i) => {
-            if (closes[i] != null && !isNaN(closes[i])) {
-              const dStr = new Date(ts * 1000).toISOString().slice(0, 10);
-              map[dStr] = Number(closes[i]);
-              dateSet.add(dStr);
+      // 分批抓取（每批 2 檔，避免免費代理超限）
+      const batchSize = 2;
+      for (let i = 0; i < symCatPairs.length; i += batchSize) {
+        const batch = symCatPairs.slice(i, i + batchSize);
+        await Promise.allSettled(
+          batch.map(async ([sym, cat]) => {
+            const map = await fetchSymbolHistory(sym, cat, period, daysBack);
+            seriesMap[sym] = map;
+            for (const dt of Object.keys(map)) {
+              if (dt >= cutoffDate) dateSet.add(dt);
             }
-          });
-          seriesMap[sym] = map;
-        } catch (_) {}
-      }));
+            completed++;
+            if (onProgress) onProgress(completed, symCatPairs.length);
+          })
+        );
+        if (i + batchSize < symCatPairs.length) {
+          await new Promise(r => setTimeout(r, 150));
+        }
+      }
+
+      // 永遠補上今天日期，讓圖表最右側平滑接軌當前即時淨值
+      const todayStr = new Date().toISOString().slice(0, 10);
+      dateSet.add(todayStr);
+      for (const [sym] of symCatPairs) {
+        if (!seriesMap[sym]) seriesMap[sym] = {};
+        if (sym === "USDTWD=X") {
+          seriesMap[sym][todayStr] = state.exchangeRate || 32.5;
+        } else if (state.quoteMap[sym]?.price) {
+          seriesMap[sym][todayStr] = state.quoteMap[sym].price;
+        }
+      }
 
       const dates = [...dateSet].sort();
       if (!dates.length) return [];
 
+      // 為每個標的建立「向後填補 + 向前填補」初始值，避免假日缺值導致曲線驟降
       const lastVal = {};
+      for (const [sym] of symCatPairs) {
+        const symDates = Object.keys(seriesMap[sym] || {}).sort();
+        if (symDates.length > 0) {
+          lastVal[sym] = seriesMap[sym][symDates[0]];
+        } else if (sym === "USDTWD=X") {
+          lastVal[sym] = state.exchangeRate || 32.5;
+        } else {
+          const assetObj = nonCash.find(a => a.symbol === sym);
+          lastVal[sym] = state.quoteMap[sym]?.price || assetObj?.average_cost || 0;
+        }
+      }
+
       const cashTotal = state.assets.filter(a => a.category === "cash").reduce((s, a) => s + Number(a.quantity || 0), 0);
 
       const rows = dates.map(date => {
-        for (const sym of syms) {
+        for (const [sym] of symCatPairs) {
           if (seriesMap[sym]?.[date] != null) lastVal[sym] = seriesMap[sym][date];
         }
         const fx = lastVal["USDTWD=X"] || state.exchangeRate || 32.5;
         let tw = 0, us = 0, cr = 0;
         for (const a of nonCash) {
-          const p = lastVal[a.symbol] ?? state.quoteMap[a.symbol]?.price ?? a.average_cost ?? 0;
+          const p = lastVal[a.symbol] ?? 0;
           const val = p * Number(a.quantity || 0) * ((a.category === "us_stock" || a.category === "crypto") ? fx : 1);
           if (a.category === "tw_stock") tw += val;
           else if (a.category === "us_stock") us += val;
@@ -2067,12 +2198,17 @@
     async function renderPerfChart() {
       const plotEl = document.getElementById("perfChartPlot");
       const loadingEl = document.getElementById("perfChartLoading");
+      loadingEl.textContent = "載入歷史走勢中…";
       loadingEl.classList.remove("hidden");
       plotEl.classList.add("hidden");
 
-      const rows = await fetchHistoricalSeries(state.perfPeriod);
+      const rows = await fetchHistoricalSeries(state.perfPeriod, (done, total) => {
+        loadingEl.textContent = `載入歷史數據中 (${done}/${total})…`;
+      });
+
       loadingEl.classList.add("hidden");
       plotEl.classList.remove("hidden");
+      plotEl.innerHTML = "";
 
       if (!rows.length) {
         plotEl.innerHTML = `<div class="text-center py-12 text-sm" style="color: var(--subtext);">無法載入歷史走勢，請稍後再試。</div>`;
@@ -2120,6 +2256,7 @@
       };
 
       Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
+      requestAnimationFrame(() => Plotly.Plots.resize(plotEl));
     }
 
     // ── ADD / EDIT / DELETE ASSETS ────────────────────────────────
@@ -2490,7 +2627,6 @@
       document.getElementById("addModal").classList.remove("hidden");
     });
 
-    // Close modals via button, backdrop click, or Escape key
     document.querySelectorAll(".close-modal").forEach(btn => {
       btn.addEventListener("click", () => {
         btn.closest(".modal-backdrop").classList.add("hidden");
