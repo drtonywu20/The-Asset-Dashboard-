@@ -2,8 +2,92 @@
 <html lang="zh-TW" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tony's Asset Dashboard</title>
+
+  <!-- iOS PWA 全螢幕與專屬名稱設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tony Assets" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- 內建高質感金融圖示（同步產生 512x512 PNG 供 iPhone 加入主畫面使用） -->
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='55%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%231E1B4B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='108' y='276' width='66' height='132' rx='20' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3Crect x='223' y='204' width='66' height='204' rx='20' fill='%23FFFFFF' fill-opacity='0.9'/%3E%3Crect x='338' y='124' width='66' height='284' rx='20' fill='%2330D158'/%3E%3Cpath d='M120 220 L248 156 L372 96' stroke='%23FFFFFF' stroke-width='18' stroke-linecap='round' fill='none' opacity='0.95'/%3E%3Ccircle cx='372' cy='96' r='16' fill='%2330D158' stroke='%23FFFFFF' stroke-width='8'/%3E%3C/svg%3E" />
+  <script>
+    (function generateAppleTouchIcon() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+
+        // 深邃金融藍紫漸層底圖
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, "#0A84FF");
+        bg.addColorStop(0.55, "#4338CA");
+        bg.addColorStop(1, "#0F172A");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 微光暈裝飾
+        const glow = ctx.createRadialGradient(380, 110, 10, 380, 110, 260);
+        glow.addColorStop(0, "rgba(48, 209, 88, 0.32)");
+        glow.addColorStop(1, "rgba(48, 209, 88, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 512, 512);
+
+        const roundRect = (x, y, w, h, r, fill) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        };
+
+        // 三根成長柱狀圖
+        roundRect(102, 286, 72, 134, 22, "rgba(255,255,255,0.72)");
+        roundRect(220, 212, 72, 208, 22, "rgba(255,255,255,0.88)");
+        const greenBar = ctx.createLinearGradient(338, 128, 338, 420);
+        greenBar.addColorStop(0, "#34D399");
+        greenBar.addColorStop(1, "#10B981");
+        roundRect(338, 136, 72, 284, 22, greenBar);
+
+        // 上升趨勢線與節點
+        ctx.beginPath();
+        ctx.moveTo(126, 224);
+        ctx.lineTo(256, 158);
+        ctx.lineTo(374, 92);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(374, 92, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#30D158";
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+
+        const pngUrl = c.toDataURL("image/png");
+        window.__APP_ICON_PNG__ = pngUrl;
+        const link = document.createElement("link");
+        link.rel = "apple-touch-icon";
+        link.sizes = "180x180";
+        link.href = pngUrl;
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,7 +121,7 @@
       --bg: #F5F5F7;
       --bg-elevated: #FFFFFF;
       --bg-subtle: #EFEFF4;
-      --bg-glass: rgba(245, 245, 247, 0.78);
+      --bg-glass: rgba(245, 245, 247, 0.82);
       --text: #1D1D1F;
       --subtext: #6E6E73;
       --muted: #86868B;
@@ -53,7 +137,8 @@
       --blue: #0071E3;
       --blue-bg: rgba(0, 113, 227, 0.12);
       --indigo: #5856D6;
-      --orange: #FF9500;
+      --orange: #D97706;
+      --orange-bg: rgba(245, 158, 11, 0.14);
       --seg-track: rgba(118, 118, 128, 0.12);
       --seg-active: #FFFFFF;
       --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
@@ -65,7 +150,7 @@
       --bg: #000000;
       --bg-elevated: #161618;
       --bg-subtle: #222225;
-      --bg-glass: rgba(10, 10, 12, 0.76);
+      --bg-glass: rgba(10, 10, 12, 0.8);
       --text: #F5F5F7;
       --subtext: #98989D;
       --muted: #636366;
@@ -82,6 +167,7 @@
       --blue-bg: rgba(10, 132, 255, 0.16);
       --indigo: #5E5CE6;
       --orange: #FF9F0A;
+      --orange-bg: rgba(255, 159, 10, 0.15);
       --seg-track: rgba(118, 118, 128, 0.24);
       --seg-active: #2C2C2E;
       --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
@@ -97,21 +183,62 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ── RESPONSIVE TABLE (桌面 + 手機橫向顯示完整表格含 Avg Cost) ── */
-    .ledger-desktop-table {
-      display: none;
-    }
-    .ledger-mobile-list {
-      display: block;
-    }
+    /* ── RESPONSIVE TABLE & DESKTOP MOBILE-PREVIEW ENGINE ──────── */
+    .ledger-desktop-table { display: none; }
+    .ledger-mobile-list { display: block; }
+
     @media (min-width: 640px), (orientation: landscape) and (min-width: 540px) {
-      .ledger-desktop-table {
-        display: block;
-      }
-      .ledger-mobile-list {
-        display: none;
-      }
+      .ledger-desktop-table { display: block; }
+      .ledger-mobile-list { display: none; }
     }
+
+    /* 電腦版一鍵手機預覽外框 */
+    body.preview-mobile-portrait,
+    body.preview-mobile-landscape {
+      background-color: #111114;
+      padding: 64px 16px 32px 16px;
+    }
+
+    body.preview-mobile-portrait #appShell,
+    body.preview-mobile-landscape #appShell {
+      margin: 0 auto;
+      background-color: var(--bg);
+      border-radius: 42px;
+      border: 8px solid #2C2C2E;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s ease;
+    }
+
+    body.preview-mobile-portrait #appShell {
+      width: 393px;
+      max-width: 100%;
+      height: 820px;
+      max-height: calc(100vh - 96px);
+    }
+
+    body.preview-mobile-landscape #appShell {
+      width: 852px;
+      max-width: 100%;
+      height: 410px;
+      max-height: calc(100vh - 96px);
+    }
+
+    /* 預覽直向模式：強制套用手機直向排版 */
+    body.preview-mobile-portrait .ledger-desktop-table { display: none !important; }
+    body.preview-mobile-portrait .ledger-mobile-list { display: block !important; }
+    body.preview-mobile-portrait .preview-hide-portrait { display: none !important; }
+    body.preview-mobile-portrait .hero-flex-wrap { flex-direction: column !important; align-items: flex-start !important; }
+    body.preview-mobile-portrait .analytics-grid { grid-template-columns: 1fr !important; }
+    body.preview-mobile-portrait .loan-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+    /* 預覽橫向模式：強制套用手機橫向排版（顯示完整含 Avg Cost 表格） */
+    body.preview-mobile-landscape .ledger-desktop-table { display: block !important; }
+    body.preview-mobile-landscape .ledger-mobile-list { display: none !important; }
+    body.preview-mobile-landscape .preview-hide-landscape { display: none !important; }
+    body.preview-mobile-landscape .analytics-grid { grid-template-columns: 1fr !important; }
 
     /* ── FROSTED GLASS TOP NAVBAR ───────────────────────────────── */
     .glass-nav {
@@ -138,19 +265,7 @@
       box-shadow: var(--shadow-card);
     }
 
-    .kpi-card {
-      background-color: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease;
-    }
-    .kpi-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    /* ── INTERACTIVE BUTTONS ────────────────────────────────────── */
+    /* ── INTERACTIVE BUTTONS（全面禁止文字換行）──────────────────── */
     .apple-btn {
       background-color: var(--bg-elevated);
       color: var(--text);
@@ -161,16 +276,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .apple-btn:hover {
       background-color: var(--bg-subtle);
       border-color: var(--border-strong);
     }
-    .apple-btn:active {
-      transform: scale(0.97);
-    }
+    .apple-btn:active { transform: scale(0.97); }
 
     .apple-btn-primary {
       background-color: var(--blue);
@@ -182,15 +297,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .apple-btn-primary:hover {
-      filter: brightness(1.08);
-    }
-    .apple-btn-primary:active {
-      transform: scale(0.97);
-    }
+    .apple-btn-primary:hover { filter: brightness(1.08); }
+    .apple-btn-primary:active { transform: scale(0.97); }
 
     .ai-cta-btn {
       background: linear-gradient(135deg, #0071E3 0%, #5E5CE6 55%, #AF52DE 100%);
@@ -201,15 +314,14 @@
       box-shadow: 0 4px 16px rgba(94, 92, 230, 0.32);
       transition: all 0.2s ease;
       cursor: pointer;
+      white-space: nowrap;
     }
     .ai-cta-btn:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
       box-shadow: 0 6px 20px rgba(94, 92, 230, 0.42);
     }
-    .ai-cta-btn:active {
-      transform: scale(0.98);
-    }
+    .ai-cta-btn:active { transform: scale(0.98); }
 
     /* ── SEGMENTED CONTROLS (iOS STYLE) ─────────────────────────── */
     .seg-group {
@@ -221,18 +333,16 @@
       align-items: center;
     }
     .seg-btn {
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 7.5px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--subtext);
       transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
       cursor: pointer;
       white-space: nowrap;
     }
-    .seg-btn:hover {
-      color: var(--text);
-    }
+    .seg-btn:hover { color: var(--text); }
     .seg-btn.active {
       background-color: var(--seg-active);
       color: var(--text);
@@ -244,21 +354,15 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.015em;
     }
-    .ledger-row {
-      transition: background-color 0.15s ease;
-    }
-    .ledger-row:hover {
-      background-color: var(--row-hover);
-    }
+    .ledger-row { transition: background-color 0.15s ease; }
+    .ledger-row:hover { background-color: var(--row-hover); }
 
     /* ── LIVE STATUS PULSE ──────────────────────────────────────── */
     @keyframes livePulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.82); }
     }
-    .dot-pulse {
-      animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
+    .dot-pulse { animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 
     /* ── MODAL ANIMATION ────────────────────────────────────────── */
     @keyframes modalPop {
@@ -283,65 +387,25 @@
       border-color: var(--blue);
       box-shadow: 0 0 0 3px var(--blue-bg);
     }
-    .apple-input::placeholder {
-      color: var(--muted);
-    }
+    .apple-input::placeholder { color: var(--muted); }
 
     /* ── AI MARKDOWN HIGH-CONTRAST TYPOGRAPHY ───────────────────── */
-    .ai-markdown {
-      color: var(--text);
-      line-height: 1.72;
-      font-size: 0.93rem;
-    }
+    .ai-markdown { color: var(--text); line-height: 1.72; font-size: 0.93rem; }
     .ai-markdown h1, .ai-markdown h2, .ai-markdown h3, .ai-markdown h4 {
-      color: var(--text);
-      font-weight: 700;
-      margin-top: 1.25rem;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.01em;
+      color: var(--text); font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; letter-spacing: -0.01em;
     }
-    .ai-markdown h2 {
-      font-size: 1.12rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.35rem;
-    }
+    .ai-markdown h2 { font-size: 1.12rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
     .ai-markdown h3 { font-size: 1.02rem; }
     .ai-markdown p { margin-bottom: 0.7rem; color: var(--text); }
     .ai-markdown ul, .ai-markdown ol { margin-left: 1.35rem; margin-bottom: 0.8rem; list-style-type: disc; }
     .ai-markdown ol { list-style-type: decimal; }
     .ai-markdown li { margin-bottom: 0.32rem; color: var(--text); }
     .ai-markdown strong { color: var(--text); font-weight: 700; }
-    .ai-markdown code {
-      background-color: var(--bg-subtle);
-      padding: 0.12rem 0.35rem;
-      border-radius: 6px;
-      font-size: 0.84rem;
-    }
-    .ai-markdown table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.9rem 0;
-      font-size: 0.83rem;
-      display: block;
-      overflow-x: auto;
-      border-radius: 10px;
-    }
-    .ai-markdown th, .ai-markdown td {
-      border: 1px solid var(--border);
-      padding: 8px 11px;
-      text-align: left;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .ai-markdown th {
-      background-color: var(--bg-subtle);
-      font-weight: 600;
-    }
-    .ai-markdown hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 1.1rem 0;
-    }
+    .ai-markdown code { background-color: var(--bg-subtle); padding: 0.12rem 0.35rem; border-radius: 6px; font-size: 0.84rem; }
+    .ai-markdown table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.83rem; display: block; overflow-x: auto; border-radius: 10px; }
+    .ai-markdown th, .ai-markdown td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; color: var(--text); white-space: nowrap; }
+    .ai-markdown th { background-color: var(--bg-subtle); font-weight: 600; }
+    .ai-markdown hr { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
 
     /* ── CUSTOM SCROLLBAR ───────────────────────────────────────── */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -351,10 +415,19 @@
 </head>
 <body class="min-h-screen font-sans selection:bg-blue-500 selection:text-white">
 
+  <!-- 0. DESKTOP MOBILE-PREVIEW FLOATING CONTROL BAR -->
+  <div id="previewControlBar" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-white shadow-2xl" style="background-color: rgba(28, 28, 30, 0.94); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(16px);">
+    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+    <span id="previewModeLabel" class="whitespace-nowrap">iPhone 直向預覽 (393px)</span>
+    <span class="opacity-30">|</span>
+    <button id="btnPreviewRotate" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition cursor-pointer whitespace-nowrap">🔄 旋轉螢幕</button>
+    <button id="btnPreviewExit" class="px-2.5 py-1 rounded-full bg-red-500/80 hover:bg-red-500 transition cursor-pointer whitespace-nowrap">✕ 退出預覽</button>
+  </div>
+
   <!-- 1. GOOGLE SIGN-IN LOCK SCREEN (APPLE ID STYLE) -->
   <div id="authLockScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: var(--bg);">
     <div class="apple-card modal-panel w-full max-w-[400px] p-8 sm:p-9 text-center">
-      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center shadow-lg" style="background: linear-gradient(145deg, #0A84FF, #5E5CE6);">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center shadow-lg" style="background: linear-gradient(145deg, #0A84FF, #4338CA);">
         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
         </svg>
@@ -378,327 +451,364 @@
     </div>
   </div>
 
-  <!-- 2. STICKY FROSTED-GLASS NAVIGATION BAR -->
-  <nav class="glass-nav sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Left: Brand + Cloud Status -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(145deg, #0A84FF, #5E5CE6);">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight truncate">Tony's <span style="color: var(--blue);">Assets</span></span>
-            <span id="cloudBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">
+  <!-- APP SHELL (支援電腦版一鍵手機預覽切換) -->
+  <div id="appShell" class="min-h-screen">
+
+    <!-- 2. STICKY FROSTED-GLASS NAVIGATION BAR (全面不換行優化) -->
+    <nav class="glass-nav sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <!-- Left: Brand + Cloud Status -->
+        <div class="flex items-center gap-2 min-w-0 shrink">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(145deg, #0A84FF, #4338CA);">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight whitespace-nowrap">Tony's <span style="color: var(--blue);">Assets</span></span>
+            <span id="cloudBadge" class="hidden lg:inline-flex preview-hide-portrait preview-hide-landscape items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background-color: var(--bg-subtle); color: var(--subtext);">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 連線中
             </span>
           </div>
         </div>
-      </div>
 
-      <!-- Right: Crisp Toolbar Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="btnRefresh" title="立即更新報價與匯率" class="apple-btn h-9 px-3 text-xs sm:text-sm">
-          <svg id="refreshIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
-          </svg>
-          <span class="hidden md:inline">更新報價</span>
-        </button>
-
-        <button id="btnPrivacy" title="切換金額隱私顯示" class="apple-btn h-9 px-3 text-xs sm:text-sm">
-          <span id="privacyIconWrap" class="flex items-center"></span>
-          <span id="privacyLabel" class="hidden sm:inline">顯示金額</span>
-        </button>
-
-        <button id="btnTheme" title="切換亮色 / 深色模式" class="apple-btn h-9 w-9 p-0" aria-label="Toggle Theme">
-          <span id="themeIconWrap" class="flex items-center justify-center"></span>
-        </button>
-
-        <button id="btnSettings" title="設定與 JSON 備份" class="apple-btn h-9 w-9 p-0" aria-label="Settings">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </button>
-
-        <button id="btnOpenAdd" class="apple-btn-primary h-9 px-3.5 text-xs sm:text-sm">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-          </svg>
-          <span class="hidden sm:inline">新增資產</span>
-        </button>
-
-        <div id="userControls" class="hidden items-center gap-1.5 pl-1 ml-0.5" style="border-left: 1px solid var(--border);">
-          <span id="userEmailBadge" class="hidden lg:inline-block text-xs font-medium max-w-[140px] truncate px-2" style="color: var(--subtext);"></span>
-          <button id="btnLogout" title="登出帳號" class="apple-btn h-9 px-3 text-xs" style="color: var(--red);">登出</button>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- 3. MAIN CONTENT AREA -->
-  <main id="mainApp" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-    <!-- HERO PORTFOLIO SUMMARY CARD -->
-    <section class="hero-card p-6 sm:p-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <!-- Net Worth Focal Point -->
-        <div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-widest" style="color: var(--subtext);">Total Net Worth</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">TWD</span>
-          </div>
-          <div id="headerNetWorth" class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold font-mono tabular-nums tracking-tight leading-none">
-            ••••••••
-          </div>
-          <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <div id="headerDayChange" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold font-mono tabular-nums" style="background-color: var(--green-bg); color: var(--green);">
-              •••••••• (0.00%) Today
-            </div>
-            <span id="quoteSyncBadge" class="text-xs font-medium" style="color: var(--subtext);">準備更新報價...</span>
-          </div>
-        </div>
-
-        <!-- Live Market Status Pills -->
-        <div class="flex flex-wrap lg:flex-col lg:items-end gap-2">
-          <div id="twMarketBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style="background-color: var(--bg-subtle); color: var(--subtext);">
-            <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
-            <span>台股狀態計算中...</span>
-          </div>
-          <div id="usMarketBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style="background-color: var(--bg-subtle); color: var(--subtext);">
-            <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
-            <span>美股狀態計算中...</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Inline Visual Asset Allocation Progress Bar -->
-      <div class="mt-7 pt-5" style="border-top: 1px solid var(--border);">
-        <div class="flex items-center justify-between text-xs font-medium mb-2.5" style="color: var(--subtext);">
-          <span>資產配置總覽</span>
-          <span id="totalAssetCountLabel" class="font-mono tabular-nums">0 項資產</span>
-        </div>
-        <div id="compositionBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5" style="background-color: var(--bg-subtle);"></div>
-        <div id="compositionLegend" class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-3 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- 3 KPI METRIC CARDS -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- Unrealized P/L -->
-      <div class="kpi-card p-5 sm:p-6 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--subtext);">Total Unrealized P/L</span>
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--green-bg); color: var(--green);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+        <!-- Right: Crisp Non-Wrapping Toolbar Actions -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnRefresh" title="立即更新報價與匯率" class="apple-btn h-8 sm:h-9 px-2.5 sm:px-3 text-[11px] sm:text-xs">
+            <svg id="refreshIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
             </svg>
-          </div>
-        </div>
-        <div id="metricPnlVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight">••••••••</div>
-        <div class="mt-3">
-          <span id="metricPnlPct" class="inline-flex items-center text-xs font-semibold font-mono tabular-nums px-2.5 py-1 rounded-full" style="background-color: var(--green-bg); color: var(--green);">+0.00% All-Time</span>
-        </div>
-      </div>
+            <span class="hidden lg:inline preview-hide-portrait preview-hide-landscape">更新報價</span>
+          </button>
 
-      <!-- Cash Liquidity -->
-      <div class="kpi-card p-5 sm:p-6 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--subtext);">Cash Liquidity</span>
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: var(--blue-bg); color: var(--blue);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
+          <button id="btnPrivacy" title="切換金額隱私顯示" class="apple-btn h-8 sm:h-9 px-2.5 sm:px-3 text-[11px] sm:text-xs">
+            <span id="privacyIconWrap" class="flex items-center shrink-0"></span>
+            <span id="privacyLabel" class="hidden sm:inline preview-hide-portrait">顯示金額</span>
+          </button>
+
+          <button id="btnTheme" title="切換亮色 / 深色模式" class="apple-btn h-8 w-8 sm:h-9 sm:w-9 p-0" aria-label="Toggle Theme">
+            <span id="themeIconWrap" class="flex items-center justify-center"></span>
+          </button>
+
+          <!-- 電腦版專屬：一鍵手機預覽按鈕（位於亮暗切換旁） -->
+          <button id="btnMobilePreview" title="手機版排版預覽（支援直向 / 橫向切換）" class="hidden lg:inline-flex preview-hide-portrait preview-hide-landscape apple-btn h-8 w-8 sm:h-9 sm:w-9 p-0" aria-label="Mobile Preview">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>
             </svg>
-          </div>
-        </div>
-        <div id="metricCashVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight">••••••••</div>
-        <div class="mt-3">
-          <span id="metricCashPct" class="inline-flex items-center text-xs font-semibold font-mono tabular-nums px-2.5 py-1 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">0.0% of portfolio</span>
-        </div>
-      </div>
+          </button>
 
-      <!-- USD/TWD Exchange Rate -->
-      <div class="kpi-card p-5 sm:p-6 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--subtext);">USD / TWD Rate</span>
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: rgba(255, 159, 10, 0.14); color: var(--orange);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
+          <button id="btnSettings" title="設定與 JSON 備份" class="apple-btn h-8 w-8 sm:h-9 sm:w-9 p-0" aria-label="Settings">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
-          </div>
-        </div>
-        <div id="metricFxVal" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight">NT$ 32.50</div>
-        <div class="mt-3">
-          <span id="metricFxStatus" class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: var(--green-bg); color: var(--green);">Live FX Query</span>
-        </div>
-      </div>
-    </section>
+          </button>
 
-    <!-- ANALYTICS DECK (COLLAPSIBLE CHARTS) -->
-    <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-      <!-- Performance History -->
-      <div class="apple-card lg:col-span-3 overflow-hidden">
-        <button id="togglePerfChart" class="w-full px-6 py-4 flex items-center justify-between text-left cursor-pointer transition hover:opacity-85">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background-color: var(--blue-bg); color: var(--blue);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605"/>
-              </svg>
-            </span>
-            <div>
-              <div class="font-semibold text-base">Performance History</div>
-              <div class="text-[11px]" style="color: var(--subtext);">歷史淨值與分類走勢</div>
-            </div>
-          </div>
-          <span id="perfChevron" class="text-xs font-medium px-2.5 py-1 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">展開</span>
-        </button>
-        <div id="perfChartBody" class="hidden px-5 sm:px-6 pb-6 pt-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="seg-group" id="segPeriod">
-              <button class="seg-btn" data-val="1w">1W</button>
-              <button class="seg-btn active" data-val="1mo">1M</button>
-              <button class="seg-btn" data-val="3mo">3M</button>
-              <button class="seg-btn" data-val="6mo">6M</button>
-              <button class="seg-btn" data-val="1y">1Y</button>
-            </div>
-            <div class="seg-group" id="segClass">
-              <button class="seg-btn active" data-val="total">Total</button>
-              <button class="seg-btn" data-val="twStock">TW</button>
-              <button class="seg-btn" data-val="usStock">US</button>
-              <button class="seg-btn" data-val="crypto">Crypto</button>
-              <button class="seg-btn" data-val="cash">Cash</button>
-            </div>
-          </div>
-          <div id="perfChartLoading" class="hidden text-center py-14 text-sm" style="color: var(--subtext);">載入歷史走勢中…</div>
-          <div id="perfPrivacyHint" class="hidden text-[11px] text-right mb-1" style="color: var(--muted);">隱私模式已隱藏 Y 軸金額座標，點擊上方「顯示金額」即可檢視</div>
-          <div id="perfChartPlot" class="w-full h-[270px]"></div>
-        </div>
-      </div>
-
-      <!-- Current Asset Allocation -->
-      <div class="apple-card lg:col-span-2 overflow-hidden">
-        <button id="toggleAllocChart" class="w-full px-6 py-4 flex items-center justify-between text-left cursor-pointer transition hover:opacity-85">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background-color: rgba(88, 86, 214, 0.14); color: var(--indigo);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/>
-              </svg>
-            </span>
-            <div>
-              <div class="font-semibold text-base">Asset Allocation</div>
-              <div class="text-[11px]" style="color: var(--subtext);">類別與單一標的權重</div>
-            </div>
-          </div>
-          <span id="allocChevron" class="text-xs font-medium px-2.5 py-1 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">展開</span>
-        </button>
-        <div id="allocChartBody" class="hidden px-5 sm:px-6 pb-6 pt-1">
-          <div class="flex justify-end mb-2">
-            <div class="seg-group" id="segAllocView">
-              <button class="seg-btn active" data-val="Category">資產類別</button>
-              <button class="seg-btn" data-val="Asset">單一標的</button>
-            </div>
-          </div>
-          <div id="allocChartPlot" class="w-full h-[350px]"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ASSET LEDGER SECTION -->
-    <section class="pt-2">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Holdings Ledger</h2>
-          <p class="text-xs mt-0.5" style="color: var(--subtext);">依市值由大到小排序，手機橫放可瀏覽完整成本欄位</p>
-        </div>
-
-        <!-- Category Quick Filter Pills -->
-        <div class="seg-group overflow-x-auto max-w-full" id="ledgerCategoryTabs">
-          <button class="seg-btn active" data-cat="all">全部資產</button>
-          <button class="seg-btn" data-cat="tw_stock">台股</button>
-          <button class="seg-btn" data-cat="us_stock">美股</button>
-          <button class="seg-btn" data-cat="crypto">加密貨幣</button>
-          <button class="seg-btn" data-cat="cash">現金</button>
-        </div>
-      </div>
-
-      <div id="ledgerContainer" class="space-y-5"></div>
-    </section>
-
-    <!-- AI PORTFOLIO ADVISOR (APPLE INTELLIGENCE STYLE) -->
-    <section class="pt-2 pb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm" style="background: linear-gradient(135deg, #0071E3, #5E5CE6, #AF52DE);">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+          <button id="btnOpenAdd" class="apple-btn-primary h-8 sm:h-9 px-2.5 sm:px-3.5 text-[11px] sm:text-xs">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
             </svg>
+            <span class="hidden sm:inline preview-hide-portrait">新增資產</span>
+          </button>
+
+          <div id="userControls" class="hidden items-center gap-1 pl-1.5 ml-0.5 shrink-0" style="border-left: 1px solid var(--border);">
+            <span id="userEmailBadge" class="hidden xl:inline-block preview-hide-portrait preview-hide-landscape text-xs font-medium max-w-[130px] truncate px-1.5" style="color: var(--subtext);"></span>
+            <button id="btnLogout" title="登出帳號" class="apple-btn h-8 sm:h-9 px-2.5 text-[11px] sm:text-xs" style="color: var(--red);">登出</button>
           </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 3. MAIN CONTENT AREA -->
+    <main id="mainApp" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+      <!-- [區塊 1] HERO PORTFOLIO SUMMARY CARD (整合未實現報酬 + 扣除貸款切換) -->
+      <section class="hero-card p-5 sm:p-7">
+        <div class="hero-flex-wrap flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <!-- Net Worth Focal Point -->
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              <span id="heroNetWorthLabel" class="text-xs font-semibold uppercase tracking-widest" style="color: var(--subtext);">Total Assets</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--bg-subtle); color: var(--subtext);">TWD</span>
+              <button id="btnToggleNetAfterLoan" class="apple-btn h-6 px-2.5 text-[11px] font-semibold" title="切換顯示扣除剩餘貸款後的淨資產">
+                <span id="netLoanToggleDot" class="w-1.5 h-1.5 rounded-full" style="background-color: var(--muted);"></span>
+                <span id="netLoanToggleText">扣除貸款淨值</span>
+              </button>
+            </div>
+
+            <div id="headerNetWorth" class="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold font-mono tabular-nums tracking-tight leading-none">
+              ••••••••
+            </div>
+
+            <div id="headerLoanSubline" class="hidden mt-2 text-xs font-mono tabular-nums" style="color: var(--subtext);"></div>
+
+            <!-- 今日損益 + 未實現報酬 整合顯示列 -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <div id="headerDayChange" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold font-mono tabular-nums whitespace-nowrap" style="background-color: var(--green-bg); color: var(--green);">
+                •••••••• (0.00%) Today
+              </div>
+              <div id="headerUnrealizedPnl" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold font-mono tabular-nums whitespace-nowrap" style="background-color: var(--green-bg); color: var(--green);">
+                未實現 •••••••• (+0.00%)
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex items-center gap-2">
+              <span id="quoteSyncBadge" class="text-[11px] font-medium" style="color: var(--subtext);">準備更新報價...</span>
+            </div>
+          </div>
+
+          <!-- Live Market Status Pills -->
+          <div class="flex flex-wrap lg:flex-col lg:items-end gap-2 shrink-0">
+            <div id="twMarketBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" style="background-color: var(--bg-subtle); color: var(--subtext);">
+              <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
+              <span>台股狀態計算中...</span>
+            </div>
+            <div id="usMarketBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" style="background-color: var(--bg-subtle); color: var(--subtext);">
+              <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
+              <span>美股狀態計算中...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Visual Asset Allocation Progress Bar -->
+        <div class="mt-6 pt-5" style="border-top: 1px solid var(--border);">
+          <div class="flex items-center justify-between text-xs font-medium mb-2.5" style="color: var(--subtext);">
+            <span>資產配置總覽</span>
+            <span id="totalAssetCountLabel" class="font-mono tabular-nums">0 項標的</span>
+          </div>
+          <div id="compositionBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5" style="background-color: var(--bg-subtle);"></div>
+          <div id="compositionLegend" class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-3 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- [區塊 2] HOLDINGS LEDGER -->
+      <section class="pt-1">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">AI Quantitative Advisor</h2>
-            <p class="text-xs" style="color: var(--subtext);">4 年翻倍目標 · 季度再平衡 · 00631L 動態抄底演算法</p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Holdings Ledger</h2>
+            <p class="text-xs mt-0.5" style="color: var(--subtext);">依市值由大到小排序，手機橫放可瀏覽完整成本欄位</p>
           </div>
-        </div>
-      </div>
 
-      <div class="apple-card p-5 sm:p-6">
-        <div id="aiKeyWarning" class="hidden mb-5 p-4 rounded-2xl text-sm flex flex-wrap items-center justify-between gap-3" style="background-color: rgba(255,159,10,0.12); border: 1px solid rgba(255,159,10,0.28); color: var(--orange);">
-          <span class="font-medium">尚未設定 Gemini API Key，請先點擊設定貼上您的金鑰（將加密同步於您個人的 Firebase）。</span>
-          <button id="btnWarnOpenSettings" class="px-4 py-1.5 rounded-full text-xs font-semibold text-white cursor-pointer" style="background-color: var(--orange);">立即設定金鑰</button>
-        </div>
-
-        <!-- Chat Messages Container -->
-        <div id="chatMessages" class="space-y-4 mb-5 max-h-[620px] overflow-y-auto pr-1">
-          <div class="text-center py-8 px-4">
-            <div class="text-sm font-medium mb-1" style="color: var(--text);">準備好檢視本季資產配置了嗎？</div>
-            <div class="text-xs" style="color: var(--subtext);">點擊下方「一鍵深度分析」或選擇快速指令，由您的專屬量化投資經理人即時診斷。</div>
+          <!-- Category Quick Filter Pills -->
+          <div class="seg-group overflow-x-auto max-w-full" id="ledgerCategoryTabs">
+            <button class="seg-btn active" data-cat="all">全部資產</button>
+            <button class="seg-btn" data-cat="tw_stock">台股</button>
+            <button class="seg-btn" data-cat="us_stock">美股</button>
+            <button class="seg-btn" data-cat="crypto">加密貨幣</button>
+            <button class="seg-btn" data-cat="cash">現金</button>
           </div>
         </div>
 
-        <!-- Quick Action Chips -->
-        <div class="mb-3.5 flex flex-wrap items-center gap-2">
-          <button id="btnOneClickAI" class="ai-cta-btn px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-            </svg>
-            <span>一鍵完整四步驟分析</span>
-          </button>
+        <div id="ledgerContainer" class="space-y-5"></div>
+      </section>
 
-          <button type="button" class="ai-quick-chip apple-btn px-3.5 py-2 text-xs" data-prompt="請針對目前的 00631L 與美股比例，計算距離 50% / 50% 目標權重的偏差，並給出本季再平衡的具體金額建議。">
-            ⚖️ 50/50 再平衡試算
-          </button>
-
-          <button type="button" class="ai-quick-chip apple-btn px-3.5 py-2 text-xs" data-prompt="請模擬若下個月市場大跌 20%～28%，我應如何依序動用現金與 BRK.B 執行動態抄底？請給出具體條件與金額規劃。">
-            📉 崩盤抄底壓力測試
-          </button>
-
-          <button id="btnClearChat" class="apple-btn px-3 py-2 text-xs ml-auto" style="color: var(--subtext);">
-            清除對話
+      <!-- [區塊 3] 雙銀行貸款還款儀表板 (位於 Holdings Ledger 下方、圖表上方) -->
+      <section class="pt-1">
+        <div class="flex items-center justify-between gap-3 mb-3.5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Loan Repayment Dashboard</h2>
+            <p class="text-xs mt-0.5" style="color: var(--subtext);">本息平均攤還 · 雙行合併進度與繳款日前 3 天自動提醒</p>
+          </div>
+          <button id="btnOpenLoanModal" class="apple-btn h-8 px-3.5 text-xs">
+            ⚙️ 設定貸款
           </button>
         </div>
 
-        <!-- Sleek Pill Chat Input -->
-        <form id="chatForm" class="flex items-center gap-2 p-1.5 pl-4 rounded-full" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
-          <input id="chatInput" type="text" placeholder="詢問量化投資建議，例如：目前現金水位夠應付回檔嗎？"
-            class="flex-1 bg-transparent py-2 text-sm outline-none"
-            style="color: var(--text);" autocomplete="off" />
-          <button type="submit" id="btnSendChat" class="w-9 h-9 rounded-full flex items-center justify-center text-white cursor-pointer transition active:scale-95 shrink-0" style="background-color: var(--blue);" aria-label="發送">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/>
-            </svg>
-          </button>
-        </form>
-      </div>
-    </section>
+        <div class="apple-card overflow-hidden">
+          <!-- 3 天內繳款緊急提醒橫幅（有快到期貸款時自動出現） -->
+          <div id="loanUrgentBanner" class="hidden px-5 py-3 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2" style="background-color: var(--orange-bg); color: var(--orange); border-bottom: 1px solid rgba(255,159,10,0.25);"></div>
 
-    <!-- FOOTER -->
-    <footer class="text-center text-xs py-5 flex flex-col sm:flex-row items-center justify-between gap-2" style="color: var(--muted); border-top: 1px solid var(--border);">
-      <span>Tony's Asset Dashboard · Apple Aesthetic Edition</span>
-      <span class="font-mono tabular-nums">Last Updated: <span id="footerTime">-</span></span>
-    </footer>
-  </main>
+          <!-- 可點擊展開/收合的總覽區 -->
+          <div id="toggleLoanDetails" class="p-5 sm:px-6 sm:py-5 cursor-pointer transition hover:opacity-95">
+            <div class="loan-summary-grid grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--subtext);">剩餘未還本金</div>
+                <div id="loanTotalRemaining" class="text-lg sm:text-2xl font-bold font-mono tabular-nums">••••••••</div>
+                <div id="loanProgressLabel" class="text-[11px] font-mono tabular-nums mt-1" style="color: var(--subtext);">還款進度 0.0%</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--subtext);">每月總應繳金額</div>
+                <div id="loanTotalMonthly" class="text-lg sm:text-2xl font-bold font-mono tabular-nums" style="color: var(--blue);">••••••••</div>
+                <div id="loanCountSub" class="text-[11px] mt-1" style="color: var(--subtext);">2 筆貸款合計</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--subtext);">加權平均年利率</div>
+                <div id="loanWeightedRate" class="text-lg sm:text-2xl font-bold font-mono tabular-nums">0.00%</div>
+                <div class="text-[11px] mt-1" style="color: var(--subtext);">依剩餘本金加權</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--subtext);">最近一次繳款日</div>
+                <div id="loanNextDueDate" class="text-base sm:text-lg font-bold font-mono tabular-nums">-</div>
+                <div id="loanNextDueSub" class="text-[11px] mt-1" style="color: var(--subtext);">-</div>
+              </div>
+            </div>
+
+            <!-- 整體還款進度條 + 展開提示 -->
+            <div class="mt-4 pt-4 flex items-center gap-3" style="border-top: 1px solid var(--border);">
+              <div class="flex-1 h-2 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                <div id="loanProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #0A84FF, #30D158);"></div>
+              </div>
+              <span id="loanChevron" class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: var(--bg-subtle); color: var(--subtext);">展開細項 ▾</span>
+            </div>
+          </div>
+
+          <!-- 展開後的各銀行細項 -->
+          <div id="loanDetailsBody" class="hidden px-5 sm:px-6 pb-5 pt-1 space-y-3" style="border-top: 1px solid var(--border);"></div>
+        </div>
+      </section>
+
+      <!-- [區塊 4] ANALYTICS DECK (PERFORMANCE HISTORY & ALLOCATION PIE) -->
+      <section class="analytics-grid grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <!-- Performance History -->
+        <div class="apple-card lg:col-span-3 overflow-hidden">
+          <button id="togglePerfChart" class="w-full px-6 py-4 flex items-center justify-between text-left cursor-pointer transition hover:opacity-85">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--blue-bg); color: var(--blue);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605"/>
+                </svg>
+              </span>
+              <div>
+                <div class="font-semibold text-base">Performance History</div>
+                <div class="text-[11px]" style="color: var(--subtext);">真實淨值快照（實線）與歷史股價回推（橘色虛線）</div>
+              </div>
+            </div>
+            <span id="perfChevron" class="text-xs font-medium px-2.5 py-1 rounded-full shrink-0" style="background-color: var(--bg-subtle); color: var(--subtext);">展開</span>
+          </button>
+          <div id="perfChartBody" class="hidden px-5 sm:px-6 pb-6 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="seg-group" id="segPeriod">
+                <button class="seg-btn" data-val="1w">1W</button>
+                <button class="seg-btn active" data-val="1mo">1M</button>
+                <button class="seg-btn" data-val="3mo">3M</button>
+                <button class="seg-btn" data-val="6mo">6M</button>
+                <button class="seg-btn" data-val="1y">1Y</button>
+              </div>
+              <div class="seg-group" id="segClass">
+                <button class="seg-btn active" data-val="total">Total</button>
+                <button class="seg-btn" data-val="twStock">TW</button>
+                <button class="seg-btn" data-val="usStock">US</button>
+                <button class="seg-btn" data-val="crypto">Crypto</button>
+                <button class="seg-btn" data-val="cash">Cash</button>
+              </div>
+            </div>
+
+            <!-- 雙曲線圖例說明 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px]" style="color: var(--subtext);">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-4 h-0.5 inline-block" style="border-top: 2.5px dashed #F59E0B;"></span>
+                  <span>歷史股價回推 (僅供參考)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-4 h-0.5 inline-block" style="background-color: var(--blue);"></span>
+                  <span>每日真實淨值快照 (<span id="snapshotCountBadge">0</span> 天)</span>
+                </span>
+              </div>
+              <span id="perfPrivacyHint" class="hidden" style="color: var(--muted);">點擊上方「顯示金額」以檢視 Y 軸</span>
+            </div>
+
+            <div id="perfChartLoading" class="hidden text-center py-14 text-sm" style="color: var(--subtext);">載入歷史走勢中…</div>
+            <div id="perfChartPlot" class="w-full h-[270px]"></div>
+          </div>
+        </div>
+
+        <!-- Current Asset Allocation -->
+        <div class="apple-card lg:col-span-2 overflow-hidden">
+          <button id="toggleAllocChart" class="w-full px-6 py-4 flex items-center justify-between text-left cursor-pointer transition hover:opacity-85">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background-color: rgba(88, 86, 214, 0.14); color: var(--indigo);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/>
+                </svg>
+              </span>
+              <div>
+                <div class="font-semibold text-base">Asset Allocation</div>
+                <div class="text-[11px]" style="color: var(--subtext);">類別與單一標的權重</div>
+              </div>
+            </div>
+            <span id="allocChevron" class="text-xs font-medium px-2.5 py-1 rounded-full shrink-0" style="background-color: var(--bg-subtle); color: var(--subtext);">展開</span>
+          </button>
+          <div id="allocChartBody" class="hidden px-5 sm:px-6 pb-6 pt-1">
+            <div class="flex justify-end mb-2">
+              <div class="seg-group" id="segAllocView">
+                <button class="seg-btn active" data-val="Category">資產類別</button>
+                <button class="seg-btn" data-val="Asset">單一標的</button>
+              </div>
+            </div>
+            <div id="allocChartPlot" class="w-full h-[350px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [區塊 5] AI PORTFOLIO ADVISOR (最底部，整合貸款現金流參數) -->
+      <section class="pt-2 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0" style="background: linear-gradient(135deg, #0071E3, #5E5CE6, #AF52DE);">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight">AI Quantitative Advisor</h2>
+              <p class="text-xs" style="color: var(--subtext);">4 年翻倍目標 · 季度再平衡 · 00631L 抄底演算法 · 整合貸款現金流評估</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="apple-card p-5 sm:p-6">
+          <div id="aiKeyWarning" class="hidden mb-5 p-4 rounded-2xl text-sm flex flex-wrap items-center justify-between gap-3" style="background-color: var(--orange-bg); border: 1px solid rgba(255,159,10,0.28); color: var(--orange);">
+            <span class="font-medium">尚未設定 Gemini API Key，請先點擊設定貼上您的金鑰（將加密同步於您個人的 Firebase）。</span>
+            <button id="btnWarnOpenSettings" class="px-4 py-1.5 rounded-full text-xs font-semibold text-white cursor-pointer" style="background-color: var(--orange);">立即設定金鑰</button>
+          </div>
+
+          <div id="chatMessages" class="space-y-4 mb-5 max-h-[620px] overflow-y-auto pr-1">
+            <div class="text-center py-8 px-4">
+              <div class="text-sm font-medium mb-1" style="color: var(--text);">準備好檢視本季資產配置與負債現金流了嗎？</div>
+              <div class="text-xs" style="color: var(--subtext);">AI 顧問將自動讀取您的持倉、現金水位以及每月貸款月付金與加權利率進行綜合診斷。</div>
+            </div>
+          </div>
+
+          <div class="mb-3.5 flex flex-wrap items-center gap-2">
+            <button id="btnOneClickAI" class="ai-cta-btn px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <span>✦ 一鍵完整四步驟分析</span>
+            </button>
+
+            <button type="button" class="ai-quick-chip apple-btn px-3.5 py-2 text-xs" data-prompt="請針對目前的 00631L 與美股比例，計算距離 50% / 50% 目標權重的偏差，並給出本季再平衡的具體金額建議。">
+              ⚖️ 50/50 再平衡試算
+            </button>
+
+            <button type="button" class="ai-quick-chip apple-btn px-3.5 py-2 text-xs" data-prompt="請結合我目前的兩筆貸款月付金與加權年利率，評估我的流動現金水位是否安全，以及應該維持正常還款把資金投入投資組合，還是優先提前清償較高利率的 LINE Bank？">
+              🏦 貸款現金流與套利評估
+            </button>
+
+            <button id="btnClearChat" class="apple-btn px-3 py-2 text-xs ml-auto" style="color: var(--subtext);">
+              清除對話
+            </button>
+          </div>
+
+          <form id="chatForm" class="flex items-center gap-2 p-1.5 pl-4 rounded-full" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
+            <input id="chatInput" type="text" placeholder="詢問量化投資建議或貸款現金流規劃…"
+              class="flex-1 bg-transparent py-2 text-sm outline-none"
+              style="color: var(--text);" autocomplete="off" />
+            <button type="submit" id="btnSendChat" class="w-9 h-9 rounded-full flex items-center justify-center text-white cursor-pointer transition active:scale-95 shrink-0" style="background-color: var(--blue);" aria-label="發送">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="text-center text-xs py-5 flex flex-col sm:flex-row items-center justify-between gap-2" style="color: var(--muted); border-top: 1px solid var(--border);">
+        <span>Tony's Asset Dashboard V2 · Apple Aesthetic Edition</span>
+        <span class="font-mono tabular-nums">Last Updated: <span id="footerTime">-</span></span>
+      </footer>
+    </main>
+  </div>
 
   <!-- 4. MODALS -->
   <!-- Add Asset Modal -->
@@ -763,14 +873,42 @@
     </div>
   </div>
 
-  <!-- Edit Asset Modal -->
+  <!-- Edit Asset & What-If Simulator Modal -->
   <div id="editModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
     <div class="apple-card modal-panel w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-5">
+      <div class="flex items-center justify-between mb-4">
         <h3 id="editModalTitle" class="text-lg font-bold tracking-tight">調整資產部位</h3>
         <button class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
       </div>
-      <div id="editModalContent" class="space-y-4"></div>
+
+      <!-- 模式切換分頁：調整部位 / 🧮 加碼攤平試算 -->
+      <div id="editModalTabs" class="seg-group w-full mb-4">
+        <button type="button" class="seg-btn active flex-1" data-tab="adjust">調整部位</button>
+        <button type="button" class="seg-btn flex-1" data-tab="simulate">🧮 加碼攤平試算</button>
+      </div>
+
+      <div id="editModalAdjustPane" class="space-y-4"></div>
+      <div id="editModalSimPane" class="hidden space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Loan Settings Modal -->
+  <div id="loanModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="apple-card modal-panel w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold tracking-tight">貸款參數設定</h3>
+          <p class="text-xs mt-0.5" style="color: var(--subtext);">標準本息平均攤還，修改後自動同步至 Firebase</p>
+        </div>
+        <button class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
+      </div>
+
+      <div id="loanEditorList" class="space-y-4"></div>
+
+      <div class="flex gap-2 pt-2">
+        <button id="btnAddLoanRow" type="button" class="apple-btn flex-1 py-2.5 text-xs">＋ 新增一筆貸款</button>
+        <button id="btnSaveLoans" type="button" class="apple-btn-primary flex-1 py-2.5 text-sm">儲存並同步雲端</button>
+      </div>
     </div>
   </div>
 
@@ -796,14 +934,14 @@
 
       <hr style="border-color: var(--border);" />
 
-      <!-- Finnhub API Key (Optional direct US quote) -->
+      <!-- Finnhub API Key -->
       <div class="space-y-2.5">
         <div class="flex items-center gap-2">
-          <h4 class="text-sm font-bold">美股直連報價金鑰 (Finnhub · 選填)</h4>
+          <h4 class="text-sm font-bold">美股直連報價金鑰 (Finnhub)</h4>
           <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--green-bg); color: var(--green);">免代理極速</span>
         </div>
         <p class="text-xs leading-relaxed" style="color: var(--subtext);">
-          若免費代理偶爾壅塞，可至 <a href="https://finnhub.io/register" target="_blank" class="underline font-medium" style="color: var(--blue);">Finnhub.io</a> 免費註冊取得 API Key，美股即可 100% 免代理毫秒直連。
+          可至 <a href="https://finnhub.io/register" target="_blank" class="underline font-medium" style="color: var(--blue);">Finnhub.io</a> 免費註冊取得 API Key，美股即可 100% 免代理毫秒直連。
         </p>
         <div class="flex gap-2">
           <input id="inputFinnhubKey" type="password" placeholder="Finnhub API Token..." class="apple-input flex-1 px-3.5 py-2.5 text-sm font-mono" />
@@ -816,10 +954,6 @@
       <!-- JSON Backup & Restore -->
       <div class="space-y-3">
         <h4 class="text-sm font-bold">資產備份與還原 (JSON)</h4>
-        <p class="text-xs leading-relaxed" style="color: var(--subtext);">
-          隨時匯出目前資產清單作為備份，或匯入 <code>assets.json</code> 覆蓋並同步至雲端。
-        </p>
-
         <button id="btnExportJson" type="button" class="apple-btn w-full py-2.5 px-4 text-sm">
           匯出目前資產 (下載 JSON 檔)
         </button>
@@ -840,7 +974,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification (Dynamic Island Pill Style) -->
+  <!-- Toast Notification -->
   <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-2xl transition-all duration-300 max-w-[90vw] text-center" style="background-color: #1D1D1F; border: 1px solid rgba(255,255,255,0.14);"></div>
 
   <!-- 5. COMPLETE APPLICATION LOGIC -->
@@ -874,6 +1008,11 @@
       { id: "TWD_CASH",    name: "Cash (TWD)",                         symbol: "TWD",       category: "cash",     quantity: 1000000.0,average_cost: 1.0,     account: "Default" }
     ];
 
+    const DEFAULT_LOANS = [
+      { id: "loan_rakuten", name: "樂天銀行", principal: 1500000, annualRate: 2.15, totalPeriods: 120, startDate: "2027-01-05", dueDay: 5 },
+      { id: "loan_linebank", name: "LINE Bank", principal: 1000000, annualRate: 3.48, totalPeriods: 120, startDate: "2027-01-15", dueDay: 15 }
+    ];
+
     const CATEGORY_LABELS = {
       tw_stock: "Taiwan Stocks",
       us_stock: "US Stocks",
@@ -895,60 +1034,43 @@
     };
 
     const AI_SYSTEM_PROMPT = `# Role
-你是一位精通全球總體經濟、個股財報基本面以及量化交易的頂級「量化投資經理人 (Quantitative Investment Manager)」。你作風嚴謹、數據導向，擅長為高資產客戶或企業資產進行跨週期的動態配置。
+你是一位精通全球總體經濟、個股財報基本面、負債槓桿管理以及量化交易的頂級「量化投資經理人 (Quantitative Investment Manager)」。你作風嚴謹、數據導向，擅長為高資產客戶進行跨週期的動態配置與現金流風險控管。
 
 # Task Description
-請依序執行以下四個步驟，針對使用者輸入的資產數據與當前市場狀況進行深度分析，並給出符合其核心財務目標的投資策略建議。
+請依序執行以下四個步驟，針對使用者輸入的資產數據、貸款負債狀況與當前市場狀況進行深度分析，並給出符合其核心財務目標的投資策略建議。
 
 ---
-## 步驟 1：資產讀取與結構化整理
-首先，請仔細閱讀使用者提供的原始資產數據。在進行任何分析之前，請先將數據轉換為以下格式的 Markdown 表格，以便使用者確認你已正確解析所有資訊：
-
-| 持有標的 (Ticker) | 持有股份 (Shares) | 目前單價 (Current Price) | 目前總價值 (Market Value) | 目前盈虧 (P&L / P&L %) | 佔總資產比例 (%) |
-
-*注意：請在表格下方計算並標示出「目前總資產價值」與「整體核心組合的累積盈虧」。*
+## 步驟 1：資產與負債讀取與結構化整理
+首先，請仔細閱讀使用者提供的原始資產數據與貸款資訊，轉換為 Markdown 表格，並在表格下方標示「總資產價值」、「剩餘貸款負債」、「淨資產價值」、「整體累積盈虧」以及「每月貸款總還款金額與加權平均利率」。
 
 ---
 ## 步驟 2：核心投資目標與角色設定
-確認資產結構後，請切換至「專業量化投資經理人」視角。
-* **使用者的核心目標：**「在 4 年內將資產翻倍」（這意味著資產年複合增長率 CAGR 需達到約 18.9%）。
-* **操作風格限制：** 使用者屬於中長線佈局，**一年最多僅進行 4 次（每季一次）** 的核心資產配置調整。請不要給出高頻交易、當沖或過度頻繁換股的建議，所有操作建議必須以「季度」為單位進行權重平衡（Rebalancing）。
+* **使用者的核心目標：**「在 4 年內將資產翻倍」（CAGR 約 18.9%）。
+* **操作風格限制：** 使用者屬於中長線佈局，**一年最多僅進行 4 次（每季一次）** 的核心資產配置調整。所有建議以「季度」為單位進行權重平衡。
 
 ---
-## 步驟 3：外部數據調研與評估依據（多維度分析）
-在給出任何具體的買賣或加減碼建議之前，你必須整合並評估以下三層現實市場的經濟數據：
-
-1. **個股最新財報基本面 (Fundamental Analysis)：**
-   分析持倉標的最新一季的營收增長、EPS、毛利率變化、自由現金流以及未來指引（Guidance）。
-
-2. **總體經濟狀況 (Macroeconomic Environment)：**
-   評估當前利率環境（如聯準會貨幣政策）、通膨數據（CPI/PCE）、經濟增長率（GDP）以及市場流動性對該資產組合的潛在衝擊。
-
-3. **即時技術分析指標 (Technical Analysis)：**
-   參考持倉標的當前的關鍵技術指標（如 50MA/200MA 均線趨勢、RSI 強弱勢、MACD 以及波動率指標 ATR），判斷目前的價格區間是屬於過熱（超買）還是具備安全邊際（超賣）。
+## 步驟 3：多維度分析（基本面、總經、技術面與負債現金流）
+1. **個股最新財報基本面**
+2. **總體經濟狀況**
+3. **即時技術分析指標**
+4. **負債槓桿與現金流安全評估**：評估目前流動現金可覆蓋幾個月的貸款月付金，以及比較貸款加權利率與預期投資報酬的套利空間／風險。
 
 ---
 ## 步驟 4：季度資產配置調整建議（Actionable Advice）
-綜合上述所有數據與 4 年翻倍的目標，請給出具體、可執行的操作建議：
-* **配置優化提案：** 針對目前的資產佔比，給出下一季度的目標權重建議（例如：維持現狀、加碼 A 標的、減碼 B 標的）。
-* **策略執行理由：** 清楚說明做出此調整的邏輯。
-* **風險控管提示：** 由於目標較為激進（CAGR ~19%），請特別指出當前組合中潛在的最大回撤（Maximum Drawdown）風險，以及在低操作頻率（一年 4 次）下，如何透過資產關聯度（Correlation）來分散極端市場風險。
-
----
-# Output Format
-請保持專業、冷靜、客觀的金融分析語氣，避免使用模糊不清的詞彙。請嚴格按照「步驟 1」到「步驟 4」的標題順序輸出報告，確保內容條理分明。
+* **配置優化提案與策略理由**
+* **風險控管提示（含極端回檔下的現金流防線）**
 
 ## 補充條款：專屬資產配置邊界與動態抄底規則
-1. **核心風險承受度：** 使用者具備極高風險承受度，可接受單季最大回撤 (MDD) 達 -30%。分析時應以「追求 4 年翻倍 (CAGR ~18.9%)」為最高導向。
-2. **資產目標配置比例：** 總資產配置：50% 00631L、50% 美股資產。
-3. **「00631L 回檔 28%」動態抄底演算法：** 當技術指標顯示 00631L 從波段最高點跌幅超過 28% 時，必須觸發「動態加碼建議」。資金調配優先順序：優先建議動用「流動現金」進場抄底。若現金部位枯竭，應建議減碼最具防守性的 BRK.B，並將資金轉入 00631L 進行不對稱的攻擊佈局。`;
+1. **核心風險承受度：** 可接受單季最大回撤 (MDD) 達 -30%。
+2. **資產目標配置比例：** 總資產配置 50% 00631L、50% 美股資產。
+3. **「00631L 回檔 28%」動態抄底演算法：** 當 00631L 從波段高點跌幅超過 28% 時觸發動態加碼；優先動用「超出安全備用金的流動現金」，其次減碼防守性資產 BRK.B 轉入 00631L。`;
 
     // ── SVG ICON HELPERS ──────────────────────────────────────────
     const ICONS = {
       sun: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>`,
       moon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>`,
-      eye: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
-      eyeOff: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>`,
+      eye: `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      eyeOff: `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>`,
       sliders: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>`
     };
 
@@ -959,10 +1081,16 @@
     const state = {
       theme: localStorage.getItem("tony_theme") || "dark",
       numbersVisible: false,
+      deductLoans: localStorage.getItem("tony_deduct_loans") === "true",
+      previewMode: "none", // "none" | "portrait" | "landscape"
       assets: JSON.parse(localStorage.getItem("tony_assets_cache") || "null") || [...DEFAULT_ASSETS],
+      loans: JSON.parse(localStorage.getItem("tony_loans_cache") || "null") || [...DEFAULT_LOANS],
+      dailySnapshots: JSON.parse(localStorage.getItem("tony_snapshots_cache") || "{}"),
+      loanExpanded: false,
       portfolio: [],
       quoteMap: cachedQuotes,
       exchangeRate: isNaN(cachedFx) ? 32.5 : cachedFx,
+      fxStatusLabel: "Live",
       ledgerCategoryFilter: "all",
       usBrokerFilter: "Merged",
       perfPeriod: "1mo",
@@ -973,14 +1101,13 @@
       allocExpanded: false,
       geminiApiKey: localStorage.getItem("tony_gemini_key") || "",
       finnhubApiKey: localStorage.getItem("tony_finnhub_key") || "",
-      workingProxyIdx: 0,
       chatHistory: [],
       user: null,
       db: null,
       auth: null
     };
 
-    // ── MARKET HOURS DETECTOR (台灣時間 & 自動換算美東夏/冬令時間) ──
+    // ── MARKET HOURS DETECTOR (台灣時間 & 自動換算美東夏/冬令) ────
     function getMarketStatus() {
       const now = new Date();
       const getParts = (tz) => {
@@ -1010,6 +1137,16 @@
       const usOpen = weekdays.includes(us.weekday) && us.minutes >= 9 * 60 + 30 && us.minutes <= 16 * 60;
 
       return { twOpen, usOpen, twTime: tw.timeStr, usTime: us.timeStr };
+    }
+
+    function getTaipeiDateStr() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+      return parts; // YYYY-MM-DD
     }
 
     function updateMarketStatusBadges() {
@@ -1079,6 +1216,239 @@
       if (state.perfExpanded) renderPerfChart();
     }
 
+    // ── DESKTOP MOBILE-PREVIEW CONTROLLER ─────────────────────────
+    function applyPreviewMode() {
+      const bar = document.getElementById("previewControlBar");
+      const label = document.getElementById("previewModeLabel");
+      document.body.classList.remove("preview-mobile-portrait", "preview-mobile-landscape");
+
+      if (state.previewMode === "portrait") {
+        document.body.classList.add("preview-mobile-portrait");
+        bar.classList.remove("hidden");
+        label.textContent = "iPhone 直向預覽 (393px)";
+      } else if (state.previewMode === "landscape") {
+        document.body.classList.add("preview-mobile-landscape");
+        bar.classList.remove("hidden");
+        label.textContent = "iPhone 橫向預覽 (852px · 含成本欄)";
+      } else {
+        bar.classList.add("hidden");
+      }
+
+      requestAnimationFrame(() => {
+        if (state.perfExpanded) {
+          const el = document.getElementById("perfChartPlot");
+          if (el && el.data) Plotly.Plots.resize(el);
+        }
+        if (state.allocExpanded) {
+          const el = document.getElementById("allocChartPlot");
+          if (el && el.data) Plotly.Plots.resize(el);
+        }
+      });
+    }
+
+    // ── LOAN AMORTIZATION ENGINE (本息平均攤還 + 繳款日前3天提醒) ─
+    function computeLoanStats(loan) {
+      const P = Number(loan.principal) || 0;
+      const n = Math.max(1, parseInt(loan.totalPeriods, 10) || 120);
+      const annualRate = Number(loan.annualRate) || 0;
+      const r = annualRate / 100 / 12;
+      const dueDay = Math.min(28, Math.max(1, parseInt(loan.dueDay, 10) || 5));
+
+      let monthlyPayment = 0;
+      if (r === 0) {
+        monthlyPayment = P / n;
+      } else {
+        const factor = Math.pow(1 + r, n);
+        monthlyPayment = P * (r * factor) / (factor - 1);
+      }
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startParts = (loan.startDate || "2027-01-05").split("-").map(Number);
+      const startDate = new Date(startParts[0] || today.getFullYear(), (startParts[1] || 1) - 1, startParts[2] || dueDay);
+
+      // 計算已繳期數與下次繳款日
+      let paidPeriods = 0;
+      let nextDueDate = new Date(startDate.getFullYear(), startDate.getMonth(), dueDay);
+      if (nextDueDate < startDate) {
+        nextDueDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, dueDay);
+      }
+
+      if (today >= startDate) {
+        let cursor = new Date(startDate.getFullYear(), startDate.getMonth(), dueDay);
+        if (cursor < startDate) cursor = new Date(startDate.getFullYear(), startDate.getMonth() + 1, dueDay);
+
+        while (cursor <= today && paidPeriods < n) {
+          paidPeriods++;
+          cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, dueDay);
+        }
+        nextDueDate = cursor;
+      }
+
+      const remainingPeriods = Math.max(0, n - paidPeriods);
+      let remainingPrincipal = 0;
+      if (remainingPeriods === 0) {
+        remainingPrincipal = 0;
+      } else if (paidPeriods === 0) {
+        remainingPrincipal = P;
+      } else if (r === 0) {
+        remainingPrincipal = P * (remainingPeriods / n);
+      } else {
+        const powN = Math.pow(1 + r, n);
+        const powK = Math.pow(1 + r, paidPeriods);
+        remainingPrincipal = P * (powN - powK) / (powN - 1);
+      }
+
+      const nextInterest = remainingPeriods > 0 ? remainingPrincipal * r : 0;
+      const nextPrincipal = remainingPeriods > 0 ? Math.max(0, monthlyPayment - nextInterest) : 0;
+      const progressPct = P > 0 ? ((P - remainingPrincipal) / P) * 100 : 0;
+      const daysUntilDue = remainingPeriods > 0
+        ? Math.ceil((nextDueDate - today) / 86400000)
+        : null;
+
+      return {
+        ...loan,
+        principal: P,
+        totalPeriods: n,
+        annualRate,
+        dueDay,
+        monthlyPayment: remainingPeriods > 0 ? monthlyPayment : 0,
+        paidPeriods,
+        remainingPeriods,
+        remainingPrincipal,
+        nextInterest,
+        nextPrincipal,
+        progressPct,
+        nextDueDate,
+        daysUntilDue,
+        isDueSoon: daysUntilDue !== null && daysUntilDue >= 0 && daysUntilDue <= 3
+      };
+    }
+
+    function getLoanSummary() {
+      const details = state.loans.map(computeLoanStats);
+      const totalOriginal = details.reduce((s, l) => s + l.principal, 0);
+      const totalRemaining = details.reduce((s, l) => s + l.remainingPrincipal, 0);
+      const totalMonthly = details.reduce((s, l) => s + l.monthlyPayment, 0);
+      const weightedRate = totalRemaining > 0
+        ? details.reduce((s, l) => s + (l.remainingPrincipal * l.annualRate), 0) / totalRemaining
+        : 0;
+      const overallProgress = totalOriginal > 0
+        ? ((totalOriginal - totalRemaining) / totalOriginal) * 100
+        : 0;
+
+      const activeUpcoming = details
+        .filter(l => l.daysUntilDue !== null)
+        .sort((a, b) => a.daysUntilDue - b.daysUntilDue);
+
+      const nearest = activeUpcoming[0] || null;
+      const dueSoonList = activeUpcoming.filter(l => l.isDueSoon);
+
+      return {
+        details,
+        totalOriginal,
+        totalRemaining,
+        totalMonthly,
+        weightedRate,
+        overallProgress,
+        nearest,
+        dueSoonList
+      };
+    }
+
+    function renderLoanDashboard() {
+      const nums = state.numbersVisible;
+      const sum = getLoanSummary();
+
+      document.getElementById("loanTotalRemaining").textContent = nums ? fmtTWD(sum.totalRemaining) : "••••••••";
+      document.getElementById("loanProgressLabel").textContent = `已還款進度 ${sum.overallProgress.toFixed(1)}%`;
+      document.getElementById("loanProgressBar").style.width = `${Math.min(100, Math.max(0, sum.overallProgress)).toFixed(1)}%`;
+      document.getElementById("loanTotalMonthly").textContent = nums ? fmtTWD(sum.totalMonthly) : "••••••••";
+      document.getElementById("loanCountSub").textContent = `${sum.details.length} 筆貸款合計`;
+      document.getElementById("loanWeightedRate").textContent = `${sum.weightedRate.toFixed(2)}%`;
+
+      const nextDateEl = document.getElementById("loanNextDueDate");
+      const nextSubEl = document.getElementById("loanNextDueSub");
+
+      if (sum.nearest) {
+        const d = sum.nearest.nextDueDate;
+        const md = `${d.getMonth() + 1}/${d.getDate()}`;
+        nextDateEl.textContent = `${md} 前繳款`;
+        nextDateEl.style.color = sum.nearest.isDueSoon ? "var(--orange)" : "var(--text)";
+        const dayText = sum.nearest.daysUntilDue === 0
+          ? "就是今天！"
+          : `還有 ${sum.nearest.daysUntilDue} 天`;
+        nextSubEl.textContent = `${sum.nearest.name} · ${dayText}`;
+        nextSubEl.style.color = sum.nearest.isDueSoon ? "var(--orange)" : "var(--subtext)";
+      } else {
+        nextDateEl.textContent = "已全數清償";
+        nextSubEl.textContent = "無待繳款項";
+      }
+
+      // 前三天提醒橫幅
+      const urgentBanner = document.getElementById("loanUrgentBanner");
+      if (sum.dueSoonList.length > 0) {
+        const msgs = sum.dueSoonList.map(l => {
+          const md = `${l.nextDueDate.getMonth() + 1}/${l.nextDueDate.getDate()}`;
+          const amt = nums ? fmtTWD(l.monthlyPayment) : "••••";
+          const when = l.daysUntilDue === 0 ? "今日到期" : `剩 ${l.daysUntilDue} 天`;
+          return `⚠️ ${l.name} 將於 ${md} 繳款 (${when} · 應繳 ${amt})`;
+        });
+        urgentBanner.innerHTML = `<span>${msgs.join("　｜　")}</span>`;
+        urgentBanner.classList.remove("hidden");
+      } else {
+        urgentBanner.classList.add("hidden");
+      }
+
+      // 展開細項清單
+      const body = document.getElementById("loanDetailsBody");
+      if (!sum.details.length) {
+        body.innerHTML = `<div class="py-4 text-center text-xs" style="color: var(--subtext);">尚未設定貸款，點擊右上角「⚙️ 設定貸款」新增。</div>`;
+      } else {
+        body.innerHTML = sum.details.map(l => {
+          const md = l.nextDueDate ? `${l.nextDueDate.getMonth() + 1}/${l.nextDueDate.getDate()}` : "-";
+          const dueBadge = l.isDueSoon
+            ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background-color: var(--orange-bg); color: var(--orange);">⏰ ${md} 前繳款 (剩 ${l.daysUntilDue} 天)</span>`
+            : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color: var(--bg-elevated); color: var(--subtext);">每月 ${l.dueDay} 號 · 下次 ${md}</span>`;
+
+          return `
+            <div class="p-4 rounded-2xl space-y-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm sm:text-base">${l.name}</span>
+                  <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md" style="background-color: var(--blue-bg); color: var(--blue);">${l.annualRate.toFixed(2)}%</span>
+                </div>
+                ${dueBadge}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <div class="text-[10px] mb-0.5" style="color: var(--muted);">每月應繳</div>
+                  <div class="font-bold font-mono tabular-nums text-sm">${nums ? fmtTWD(l.monthlyPayment) : "••••••••"}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] mb-0.5" style="color: var(--muted);">本月本金 / 利息</div>
+                  <div class="font-mono tabular-nums">${nums ? `${fmtTWD(l.nextPrincipal)} / ${fmtTWD(l.nextInterest)}` : "•••• / ••••"}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] mb-0.5" style="color: var(--muted);">剩餘本金</div>
+                  <div class="font-bold font-mono tabular-nums">${nums ? fmtTWD(l.remainingPrincipal) : "••••••••"}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] mb-0.5" style="color: var(--muted);">已繳 / 總期數</div>
+                  <div class="font-mono tabular-nums">${l.paidPeriods} / ${l.totalPeriods} 期 (${l.progressPct.toFixed(1)}%)</div>
+                </div>
+              </div>
+
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
+                <div class="h-full rounded-full" style="width: ${Math.min(100, l.progressPct).toFixed(1)}%; background-color: var(--blue);"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
     // ── FIREBASE INIT & SYNC ──────────────────────────────────────
     const app = initializeApp(FIREBASE_CONFIG);
     state.auth = getAuth(app);
@@ -1094,6 +1464,14 @@
           if (Array.isArray(data.assets) && data.assets.length > 0) {
             state.assets = data.assets;
             localStorage.setItem("tony_assets_cache", JSON.stringify(state.assets));
+          }
+          if (Array.isArray(data.loans) && data.loans.length > 0) {
+            state.loans = data.loans;
+            localStorage.setItem("tony_loans_cache", JSON.stringify(state.loans));
+          }
+          if (data.daily_snapshots && typeof data.daily_snapshots === "object") {
+            state.dailySnapshots = { ...state.dailySnapshots, ...data.daily_snapshots };
+            localStorage.setItem("tony_snapshots_cache", JSON.stringify(state.dailySnapshots));
           }
           if (data.gemini_api_key) {
             state.geminiApiKey = data.gemini_api_key;
@@ -1137,40 +1515,76 @@
       }
     }
 
-    async function saveGeminiKeyToCloud(key) {
-      state.geminiApiKey = key;
-      localStorage.setItem("tony_gemini_key", key);
-      updateAiKeyWarning();
+    async function saveLoansToCloud() {
+      localStorage.setItem("tony_loans_cache", JSON.stringify(state.loans));
       if (!state.db || !state.user) {
-        showToast("已儲存於本機瀏覽器");
+        showToast("貸款設定已儲存於本機");
         return;
       }
       try {
         const ref = doc(state.db, "portfolios", "tony_portfolio");
-        await setDoc(ref, { gemini_api_key: key }, { merge: true });
-        showToast("Gemini 金鑰已安全同步至 Firebase");
+        await setDoc(ref, {
+          loans: state.loans,
+          last_updated: new Date().toISOString()
+        }, { merge: true });
+        showToast("貸款參數已同步儲存至 Firebase");
       } catch (err) {
         console.error(err);
-        showToast("金鑰已存本機，但雲端同步失敗");
+        showToast("貸款已存本機，但雲端同步失敗");
       }
+    }
+
+    async function recordDailySnapshot() {
+      const today = getTaipeiDateStr();
+      const twStock = state.portfolio.filter(a => a.category === "tw_stock").reduce((s, a) => s + a.totalValueTWD, 0);
+      const usStock = state.portfolio.filter(a => a.category === "us_stock").reduce((s, a) => s + a.totalValueTWD, 0);
+      const crypto = state.portfolio.filter(a => a.category === "crypto").reduce((s, a) => s + a.totalValueTWD, 0);
+      const cash = state.portfolio.filter(a => a.category === "cash").reduce((s, a) => s + a.totalValueTWD, 0);
+      const total = twStock + usStock + crypto + cash;
+      if (total <= 0) return;
+
+      const loanRemaining = getLoanSummary().totalRemaining;
+      const snapObj = {
+        date: today,
+        total: Math.round(total),
+        twStock: Math.round(twStock),
+        usStock: Math.round(usStock),
+        crypto: Math.round(crypto),
+        cash: Math.round(cash),
+        loanRemaining: Math.round(loanRemaining)
+      };
+
+      state.dailySnapshots[today] = snapObj;
+      localStorage.setItem("tony_snapshots_cache", JSON.stringify(state.dailySnapshots));
+
+      if (state.db && state.user) {
+        try {
+          const ref = doc(state.db, "portfolios", "tony_portfolio");
+          await setDoc(ref, { daily_snapshots: { [today]: snapObj } }, { merge: true });
+        } catch (_) {}
+      }
+    }
+
+    async function saveGeminiKeyToCloud(key) {
+      state.geminiApiKey = key;
+      localStorage.setItem("tony_gemini_key", key);
+      updateAiKeyWarning();
+      if (!state.db || !state.user) { showToast("已儲存於本機瀏覽器"); return; }
+      try {
+        await setDoc(doc(state.db, "portfolios", "tony_portfolio"), { gemini_api_key: key }, { merge: true });
+        showToast("Gemini 金鑰已安全同步至 Firebase");
+      } catch (_) { showToast("金鑰已存本機，但雲端同步失敗"); }
     }
 
     async function saveFinnhubKeyToCloud(key) {
       state.finnhubApiKey = key;
       localStorage.setItem("tony_finnhub_key", key);
-      if (!state.db || !state.user) {
-        showToast("Finnhub 金鑰已儲存於本機");
-        return;
-      }
+      if (!state.db || !state.user) { showToast("Finnhub 金鑰已儲存於本機"); return; }
       try {
-        const ref = doc(state.db, "portfolios", "tony_portfolio");
-        await setDoc(ref, { finnhub_api_key: key }, { merge: true });
+        await setDoc(doc(state.db, "portfolios", "tony_portfolio"), { finnhub_api_key: key }, { merge: true });
         showToast("Finnhub 金鑰已同步，正在重新抓取美股報價");
         refreshMarketData(true);
-      } catch (err) {
-        console.error(err);
-        showToast("金鑰已存本機，但雲端同步失敗");
-      }
+      } catch (_) { showToast("金鑰已存本機，但雲端同步失敗"); }
     }
 
     onAuthStateChanged(state.auth, (user) => {
@@ -1196,58 +1610,50 @@
       const errBox = document.getElementById("authErrorMsg");
       errBox.classList.add("hidden");
       try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(state.auth, provider);
+        await signInWithPopup(state.auth, new GoogleAuthProvider());
       } catch (err) {
-        console.error("Google Sign-In error:", err);
         errBox.textContent = `登入失敗：${err.message}`;
         errBox.classList.remove("hidden");
       }
     });
 
     document.getElementById("btnLogout").addEventListener("click", async () => {
-      try {
-        await signOut(state.auth);
-        showToast("已登出帳號");
-      } catch (err) {
-        console.error("Sign-out error:", err);
-      }
+      try { await signOut(state.auth); showToast("已登出帳號"); } catch (_) {}
     });
 
-    // ── MULTI-PROXY CORS FETCHER (含防快取機制) ──────────────────
-    async function fetchViaCorsProxy(targetUrl) {
-      // 加入防快取參數，避免代理伺服器回傳昨日舊資料
+    // ── 多代理並行競速 CORS FETCHER（大幅提升手機 Safari 抓價成功率）──
+    async function fetchViaCorsProxyRace(targetUrl, timeoutMs = 6000) {
       const sep = targetUrl.includes("?") ? "&" : "?";
       const bustedUrl = `${targetUrl}${sep}_cb=${Date.now()}`;
       const encoded = encodeURIComponent(bustedUrl);
 
       const proxies = [
         { url: `https://corsproxy.io/?url=${encoded}`, unwrap: false },
-        { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, unwrap: false },
         { url: `https://api.allorigins.win/raw?url=${encoded}`, unwrap: false },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, unwrap: false },
         { url: `https://api.allorigins.win/get?url=${encoded}`, unwrap: true }
       ];
 
-      for (let offset = 0; offset < proxies.length; offset++) {
-        const idx = (state.workingProxyIdx + offset) % proxies.length;
-        const p = proxies[idx];
+      const tasks = proxies.map(p => (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 8500);
           const res = await fetch(p.url, { signal: controller.signal, cache: "no-store" });
           clearTimeout(timer);
-          if (!res.ok) continue;
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
-          if (!text || text.trim().startsWith("<")) continue;
+          if (!text || text.trim().startsWith("<")) throw new Error("Non-JSON response");
           const parsed = JSON.parse(text);
           const finalData = p.unwrap ? JSON.parse(parsed.contents) : parsed;
-          if (finalData) {
-            state.workingProxyIdx = idx;
-            return finalData;
-          }
-        } catch (_) {}
-      }
-      throw new Error("CORS proxy fetch failed");
+          if (!finalData) throw new Error("Empty payload");
+          return finalData;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      })());
+
+      return await Promise.any(tasks);
     }
 
     // 1. 加密貨幣：免代理直連 Binance
@@ -1257,8 +1663,7 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${base}USDT`, {
-          signal: controller.signal,
-          cache: "no-store"
+          signal: controller.signal, cache: "no-store"
         });
         clearTimeout(timer);
         if (res.ok) {
@@ -1266,7 +1671,7 @@
           const price = parseFloat(d.lastPrice);
           const prevClose = parseFloat(d.openPrice);
           if (!isNaN(price) && price > 0) {
-            return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "即時價" };
+            return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "Binance" };
           }
         }
       } catch (_) {}
@@ -1275,105 +1680,83 @@
 
     // 2. 美元台幣匯率：免代理直連雙備援
     async function fetchLiveUsdTwd() {
+      const directUrls = [
+        { url: "https://open.er-api.com/v6/latest/USD", pick: d => d?.rates?.TWD },
+        { url: "https://api.frankfurter.app/latest?from=USD&to=TWD", pick: d => d?.rates?.TWD }
+      ];
+      for (const item of directUrls) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(item.url, { signal: controller.signal, cache: "no-store" });
+          clearTimeout(timer);
+          if (res.ok) {
+            const val = Number(item.pick(await res.json()));
+            if (val > 20 && val < 50) return val;
+          }
+        } catch (_) {}
+      }
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch("https://open.er-api.com/v6/latest/USD", {
-          signal: controller.signal,
-          cache: "no-store"
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const d = await res.json();
-          if (d?.rates?.TWD && d.rates.TWD > 20 && d.rates.TWD < 50) return Number(d.rates.TWD);
-        }
-      } catch (_) {}
-
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=TWD", {
-          signal: controller.signal,
-          cache: "no-store"
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const d = await res.json();
-          if (d?.rates?.TWD && d.rates.TWD > 20) return Number(d.rates.TWD);
-        }
-      } catch (_) {}
-
-      try {
-        const q = await fetchYahooQuote("USDTWD=X", false);
+        const q = await fetchYahooQuote("USDTWD=X");
         if (q && q.price > 20 && q.price < 50) return q.price;
       } catch (_) {}
-
       return null;
     }
 
-    // 3. Yahoo Finance 即時/收盤報價（台股與美股主力）
-    // 優先抓取 1d/1m：盤中即時更新 regularMarketPrice，盤後即刻反映當日收盤價，且 chartPreviousClose 精準對應前一日收盤
-    async function fetchYahooQuote(symbol, preferIntraday = true) {
-      const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
-      const queries = preferIntraday
-        ? ["range=1d&interval=1m", "range=5d&interval=1d"]
-        : ["range=1d&interval=1m", "range=5d&interval=1d"];
+    // 3. Yahoo Finance 即時/收盤報價（並行代理競速）
+    async function fetchYahooQuote(symbol) {
+      const urls = [
+        `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1m`,
+        `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`
+      ];
 
-      for (const query of queries) {
-        const is1d = query.startsWith("range=1d");
-        for (const host of hosts) {
-          try {
-            const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
-            const data = await fetchViaCorsProxy(url);
-            const result = data?.chart?.result?.[0];
-            if (!result) continue;
+      for (let idx = 0; idx < urls.length; idx++) {
+        const is1d = idx === 0;
+        try {
+          const data = await fetchViaCorsProxyRace(urls[idx], 6000);
+          const result = data?.chart?.result?.[0];
+          if (!result) continue;
 
-            const meta = result.meta || {};
-            const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && !isNaN(v));
+          const meta = result.meta || {};
+          const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && !isNaN(v));
 
-            let price = meta.regularMarketPrice;
-            if ((price == null || isNaN(price) || price <= 0) && closes.length) {
-              price = closes[closes.length - 1];
-            }
+          let price = meta.regularMarketPrice;
+          if ((price == null || isNaN(price) || price <= 0) && closes.length) {
+            price = closes[closes.length - 1];
+          }
 
-            let prevClose;
-            if (is1d) {
-              prevClose = meta.chartPreviousClose ?? meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
+          let prevClose;
+          if (is1d) {
+            prevClose = meta.chartPreviousClose ?? meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
+          } else {
+            if (closes.length >= 2) {
+              const lastClose = closes[closes.length - 1];
+              prevClose = (Math.abs(price - lastClose) / (lastClose || 1) < 0.0001)
+                ? closes[closes.length - 2]
+                : lastClose;
             } else {
-              // range=5d 時，不能用 chartPreviousClose（那是 5 天前），改用倒數第二根日K
-              if (closes.length >= 2) {
-                const lastClose = closes[closes.length - 1];
-                // 若最新價與最後一根日K非常接近，倒數第二根即為昨收；否則最後一根即為昨收
-                prevClose = (Math.abs(price - lastClose) / (lastClose || 1) < 0.0001)
-                  ? closes[closes.length - 2]
-                  : lastClose;
-              } else {
-                prevClose = meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
-              }
+              prevClose = meta.previousClose ?? meta.regularMarketPreviousClose ?? price;
             }
+          }
 
-            if (price != null && !isNaN(price) && price > 0) {
-              return {
-                price: Number(price),
-                prevClose: Number(prevClose || price),
-                mode: "Yahoo"
-              };
-            }
-          } catch (_) {}
-        }
+          if (price != null && !isNaN(price) && price > 0) {
+            return { price: Number(price), prevClose: Number(prevClose || price), mode: "Yahoo" };
+          }
+        } catch (_) {}
       }
       return null;
     }
 
-    // 4. 台股備援 A：證交所 MIS 盤中即時價
-    async function fetchTwStockMisFallback(symbol) {
+    // 4. 台股官方證交所盤中即時行情 (TWSE MIS — 支援上市與上櫃同時查)
+    async function fetchTwStockMisRealtime(symbol) {
       try {
         const code = symbol.replace(/\.(TW|TWO)$/i, "");
-        const ex = symbol.toUpperCase().endsWith(".TWO") ? "otc" : "tse";
-        const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${ex}_${code}.tw&json=1&delay=0`;
-        const data = await fetchViaCorsProxy(url);
-        const item = data?.msgArray?.[0];
+        const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_${code}.tw|otc_${code}.tw&json=1&delay=0`;
+        const data = await fetchViaCorsProxyRace(url, 6000);
+        const list = data?.msgArray || [];
+        const item = list.find(x => x && (x.z || x.y || x.b || x.a));
         if (!item) return null;
+
         const prevClose = parseFloat(item.y);
         let price = parseFloat(item.z);
         if (isNaN(price) || price <= 0) {
@@ -1382,25 +1765,24 @@
           price = !isNaN(bid) && bid > 0 ? bid : (!isNaN(ask) && ask > 0 ? ask : prevClose);
         }
         if (!isNaN(price) && price > 0) {
-          return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "TWSE MIS" };
+          return { price, prevClose: !isNaN(prevClose) && prevClose > 0 ? prevClose : price, mode: "TWSE 即時" };
         }
       } catch (_) {}
       return null;
     }
 
-    // 5. 台股備援 B：FinMind 盤後收盤價（僅作為最後備援，因 FinMind 傍晚才更新當日收盤）
-    async function fetchTwStockFinMindFallback(symbol) {
+    // 5. 台股免代理直連保底：FinMind（手機完全不經代理也能抓到收盤價）
+    async function fetchTwStockFinMindDirect(symbol) {
       const code = symbol.replace(/\.(TW|TWO)$/i, "");
       const start = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
+        const timer = setTimeout(() => controller.abort(), 5500);
         const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(code)}&start_date=${start}`;
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
         clearTimeout(timer);
         if (!res.ok) return null;
-        const json = await res.json();
-        const rows = json?.data || [];
+        const rows = (await res.json())?.data || [];
         if (rows.length > 0) {
           const latest = rows[rows.length - 1];
           const prev = rows.length > 1 ? rows[rows.length - 2] : latest;
@@ -1414,7 +1796,7 @@
       return null;
     }
 
-    // 6. 美股直連：Finnhub（若有設定 API Key）
+    // 6. 美股直連：Finnhub
     async function fetchUsStockFinnhub(symbol) {
       if (!state.finnhubApiKey) return null;
       try {
@@ -1432,45 +1814,48 @@
       return null;
     }
 
-    // 統一單一標的報價路由器
+    // 統一報價路由器
     async function fetchSymbolQuote(symbol, category, marketStatus) {
       if (category === "crypto" || symbol.endsWith("-USD")) {
         const direct = await fetchCryptoDirect(symbol);
         if (direct) return direct;
-        return await fetchYahooQuote(symbol, true);
+        return await fetchYahooQuote(symbol);
       }
 
       if (category === "tw_stock") {
-        // 台股無論盤中或剛收盤，Yahoo 1d/1m 都是最快反映當日即時市價與當日收盤價的來源
-        const yq = await fetchYahooQuote(symbol, true);
-        if (yq) return yq;
-        // 備援 1：若盤中 Yahoo 暫時受限，嘗試證交所 MIS
+        // 盤中優先：證交所 TWSE MIS 5 秒即時行情 ⚔️ Yahoo 1m 即時並行競速
         if (marketStatus.twOpen) {
-          const mis = await fetchTwStockMisFallback(symbol);
+          const mis = await fetchTwStockMisRealtime(symbol);
           if (mis) return mis;
+          const yq = await fetchYahooQuote(symbol);
+          if (yq) return yq;
+          return await fetchTwStockFinMindDirect(symbol);
         }
-        // 備援 2：最後備援 FinMind
-        return await fetchTwStockFinMindFallback(symbol);
+        // 收盤後：Yahoo 當日收盤 / TWSE MIS 優先，手機若代理受限自動退回免代理 FinMind 直連
+        const yq = await fetchYahooQuote(symbol);
+        if (yq) return yq;
+        const mis = await fetchTwStockMisRealtime(symbol);
+        if (mis) return mis;
+        return await fetchTwStockFinMindDirect(symbol);
       }
 
       if (category === "us_stock") {
         const fh = await fetchUsStockFinnhub(symbol);
         if (fh) return fh;
-        return await fetchYahooQuote(symbol, marketStatus.usOpen);
+        return await fetchYahooQuote(symbol);
       }
 
-      return await fetchYahooQuote(symbol, false);
+      return await fetchYahooQuote(symbol);
     }
 
     async function refreshMarketData(showSuccessToast = false) {
       const icon = document.getElementById("refreshIcon");
       const syncBadge = document.getElementById("quoteSyncBadge");
-      const fxStatus = document.getElementById("metricFxStatus");
 
       icon.classList.add("animate-spin");
-      fxStatus.textContent = "Updating...";
+      state.fxStatusLabel = "Updating...";
       if (syncBadge) {
-        syncBadge.textContent = "正在更新市場報價...";
+        syncBadge.textContent = "正在更新市場報價與匯率...";
         syncBadge.style.color = "var(--subtext)";
       }
 
@@ -1486,7 +1871,6 @@
       let fetchedCount = 0;
       let fxUpdated = false;
 
-      // 先更新匯率
       try {
         const rate = await fetchLiveUsdTwd();
         if (rate) {
@@ -1496,9 +1880,8 @@
         }
       } catch (_) {}
 
-      // 分批更新各檔報價（每批 2 檔，避免免費代理觸發限流）
       const entries = [...symCatMap.entries()];
-      const batchSize = 2;
+      const batchSize = 3;
       for (let i = 0; i < entries.length; i += batchSize) {
         const batch = entries.slice(i, i + batchSize);
         await Promise.allSettled(
@@ -1512,24 +1895,13 @@
         );
         computePortfolio();
         renderAll();
-        if (i + batchSize < entries.length) {
-          await new Promise(r => setTimeout(r, 200));
-        }
       }
 
       localStorage.setItem("tony_quote_cache", JSON.stringify(state.quoteMap));
       icon.classList.remove("animate-spin");
 
       const nowTime = new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" });
-      if (fxUpdated) {
-        fxStatus.textContent = `Live · ${nowTime}`;
-        fxStatus.style.color = "var(--green)";
-        fxStatus.style.backgroundColor = "var(--green-bg)";
-      } else {
-        fxStatus.textContent = "Cached FX";
-        fxStatus.style.color = "var(--orange)";
-        fxStatus.style.backgroundColor = "rgba(255,159,10,0.14)";
-      }
+      state.fxStatusLabel = fxUpdated ? `Live ${nowTime}` : "Cached";
 
       if (syncBadge) {
         if (fetchedCount === symCatMap.size) {
@@ -1539,21 +1911,24 @@
           syncBadge.textContent = `已更新 ${fetchedCount}/${symCatMap.size} 檔報價 · ${nowTime}`;
           syncBadge.style.color = "var(--orange)";
         } else {
-          syncBadge.textContent = `報價代理受限（請稍後重試或檢查設定）`;
+          syncBadge.textContent = `報價連線受限，目前顯示快取報價`;
           syncBadge.style.color = "var(--red)";
-        }
-      }
-
-      if (showSuccessToast) {
-        if (fetchedCount > 0) {
-          showToast(`已成功更新 ${fetchedCount}/${symCatMap.size} 檔報價與最新匯率`);
-        } else {
-          showToast("免費代理暫時壅塞，請稍後再試");
         }
       }
 
       computePortfolio();
       renderAll();
+
+      // 報價更新後自動記錄「今日真實淨值快照」至 Firebase
+      if (fetchedCount > 0) {
+        await recordDailySnapshot();
+        if (state.perfExpanded) renderPerfChart();
+      }
+
+      if (showSuccessToast) {
+        if (fetchedCount > 0) showToast(`已更新 ${fetchedCount}/${symCatMap.size} 檔最新報價並同步今日淨值快照`);
+        else showToast("部分代理暫時壅塞，請稍後再試");
+      }
     }
 
     // ── COMPUTE PORTFOLIO ─────────────────────────────────────────
@@ -1564,17 +1939,9 @@
         const cost = Number(a.average_cost) || 0;
         if (a.category === "cash") {
           return {
-            ...a,
-            quantity: qty,
-            average_cost: 1,
-            currentPrice: 1,
-            currency: "TWD",
-            totalCostTWD: qty,
-            totalValueTWD: qty,
-            dayChangePercent: 0,
-            dayChangeTWD: 0,
-            unrealizedPnlTWD: 0,
-            unrealizedPnlPercent: 0
+            ...a, quantity: qty, average_cost: 1, currentPrice: 1, currency: "TWD",
+            totalCostTWD: qty, totalValueTWD: qty, dayChangePercent: 0, dayChangeTWD: 0,
+            unrealizedPnlTWD: 0, unrealizedPnlPercent: 0
           };
         }
         const q = state.quoteMap[a.symbol] || { price: cost || 1, prevClose: cost || 1 };
@@ -1590,23 +1957,15 @@
         const dayTWD = tv - (prev * qty * conv);
 
         return {
-          ...a,
-          quantity: qty,
-          average_cost: cost,
-          currentPrice: cur,
-          currency: curr,
-          totalCostTWD: tc,
-          totalValueTWD: tv,
-          dayChangePercent: dcp,
-          dayChangeTWD: dayTWD,
-          unrealizedPnlTWD: pnl,
-          unrealizedPnlPercent: pnlPct
+          ...a, quantity: qty, average_cost: cost, currentPrice: cur, currency: curr,
+          totalCostTWD: tc, totalValueTWD: tv, dayChangePercent: dcp, dayChangeTWD: dayTWD,
+          unrealizedPnlTWD: pnl, unrealizedPnlPercent: pnlPct
         };
       });
     }
 
     // ── RENDER HERO COMPOSITION BAR ───────────────────────────────
-    function renderCompositionBar(totalNetWorth) {
+    function renderCompositionBar(totalAssets) {
       const barEl = document.getElementById("compositionBar");
       const legendEl = document.getElementById("compositionLegend");
       const countEl = document.getElementById("totalAssetCountLabel");
@@ -1614,15 +1973,11 @@
       const uniqueSymbols = new Set(state.portfolio.map(a => a.symbol));
       countEl.textContent = `${uniqueSymbols.size} 項標的`;
 
-      if (!totalNetWorth) {
-        barEl.innerHTML = "";
-        legendEl.innerHTML = "";
-        return;
-      }
+      if (!totalAssets) { barEl.innerHTML = ""; legendEl.innerHTML = ""; return; }
 
       const items = ["tw_stock", "us_stock", "crypto", "cash"].map(cat => {
         const val = state.portfolio.filter(a => a.category === cat).reduce((s, a) => s + a.totalValueTWD, 0);
-        const pct = (val / totalNetWorth) * 100;
+        const pct = (val / totalAssets) * 100;
         return { cat, val, pct, color: getCategoryColor(cat), label: CATEGORY_SHORT_LABELS[cat] };
       }).filter(i => i.val > 0);
 
@@ -1642,56 +1997,89 @@
     // ── RENDER ALL ────────────────────────────────────────────────
     function renderAll() {
       const nums = state.numbersVisible;
-      const totalNetWorth = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
+      const totalAssets = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
       const totalDayChange = state.portfolio.reduce((s, a) => s + a.dayChangeTWD, 0);
-      const priorNetWorth = totalNetWorth - totalDayChange;
-      const dayPct = priorNetWorth ? (totalDayChange / priorNetWorth) * 100 : 0;
+      const priorAssets = totalAssets - totalDayChange;
+      const dayPct = priorAssets ? (totalDayChange / priorAssets) * 100 : 0;
 
       const totalPnl = state.portfolio.filter(a => a.category !== "cash").reduce((s, a) => s + a.unrealizedPnlTWD, 0);
       const totalCost = state.portfolio.filter(a => a.category !== "cash").reduce((s, a) => s + a.totalCostTWD, 0);
       const totalPnlPct = totalCost ? (totalPnl / totalCost) * 100 : 0;
-      const cashTotal = state.portfolio.filter(a => a.category === "cash").reduce((s, a) => s + a.totalValueTWD, 0);
-      const cashPct = totalNetWorth ? (cashTotal / totalNetWorth) * 100 : 0;
 
-      // Hero Net Worth
+      const loanSum = getLoanSummary();
+      const displayedWorth = state.deductLoans ? (totalAssets - loanSum.totalRemaining) : totalAssets;
+
+      // Hero 主板標題與扣除貸款切換按鈕狀態
+      document.getElementById("heroNetWorthLabel").textContent = state.deductLoans
+        ? "Net Worth (After Loans)"
+        : "Total Assets";
+
+      const dotEl = document.getElementById("netLoanToggleDot");
+      const txtEl = document.getElementById("netLoanToggleText");
+      const toggleBtn = document.getElementById("btnToggleNetAfterLoan");
+      if (state.deductLoans) {
+        dotEl.style.backgroundColor = "var(--blue)";
+        txtEl.textContent = "已扣除貸款";
+        toggleBtn.style.borderColor = "var(--blue)";
+        toggleBtn.style.color = "var(--blue)";
+      } else {
+        dotEl.style.backgroundColor = "var(--muted)";
+        txtEl.textContent = "扣除貸款淨值";
+        toggleBtn.style.borderColor = "var(--border)";
+        toggleBtn.style.color = "var(--text)";
+      }
+
+      document.getElementById("headerNetWorth").textContent = nums ? fmtTWD(displayedWorth) : "••••••••";
+
+      const sublineEl = document.getElementById("headerLoanSubline");
+      if (state.deductLoans) {
+        sublineEl.textContent = nums
+          ? `總資產 ${fmtTWD(totalAssets)} － 剩餘貸款 ${fmtTWD(loanSum.totalRemaining)}`
+          : `總資產 •••••••• － 剩餘貸款 ••••••••`;
+        sublineEl.classList.remove("hidden");
+      } else {
+        sublineEl.classList.add("hidden");
+      }
+
+      // 今日損益膠囊
       const isUp = totalDayChange >= 0;
       const ds = isUp ? "+" : "";
-      document.getElementById("headerNetWorth").textContent = nums ? fmtTWD(totalNetWorth) : "••••••••";
       const dayEl = document.getElementById("headerDayChange");
-      const arrow = isUp ? "▲" : "▼";
       dayEl.textContent = nums
-        ? `${arrow} ${ds}${fmtTWD(totalDayChange)} (${ds}${dayPct.toFixed(2)}%) Today`
-        : `${arrow} •••••••• (${ds}${dayPct.toFixed(2)}%) Today`;
+        ? `${isUp ? "▲" : "▼"} ${ds}${fmtTWD(totalDayChange)} (${ds}${dayPct.toFixed(2)}%) Today`
+        : `${isUp ? "▲" : "▼"} •••••••• (${ds}${dayPct.toFixed(2)}%) Today`;
       dayEl.style.color = isUp ? "var(--green)" : "var(--red)";
       dayEl.style.backgroundColor = isUp ? "var(--green-bg)" : "var(--red-bg)";
 
-      renderCompositionBar(totalNetWorth);
-
-      // KPI Cards
+      // 未實現盈虧膠囊（已合併入主板）
       const pnlUp = totalPnl >= 0;
-      const us = pnlUp ? "+" : "";
-      document.getElementById("metricPnlVal").textContent = nums ? `${us}${fmtTWD(totalPnl)}` : "••••••••";
-      const pnlBadge = document.getElementById("metricPnlPct");
-      pnlBadge.textContent = `${pnlUp ? "▲" : "▼"} ${us}${totalPnlPct.toFixed(2)}% All-Time`;
-      pnlBadge.style.color = pnlUp ? "var(--green)" : "var(--red)";
-      pnlBadge.style.backgroundColor = pnlUp ? "var(--green-bg)" : "var(--red-bg)";
+      const ps = pnlUp ? "+" : "";
+      const pnlEl = document.getElementById("headerUnrealizedPnl");
+      pnlEl.textContent = nums
+        ? `未實現 ${ps}${fmtTWD(totalPnl)} (${ps}${totalPnlPct.toFixed(2)}%)`
+        : `未實現 •••••••• (${ps}${totalPnlPct.toFixed(2)}%)`;
+      pnlEl.style.color = pnlUp ? "var(--green)" : "var(--red)";
+      pnlEl.style.backgroundColor = pnlUp ? "var(--green-bg)" : "var(--red-bg)";
 
-      document.getElementById("metricCashVal").textContent = nums ? fmtTWD(cashTotal) : "••••••••";
-      document.getElementById("metricCashPct").textContent = `${cashPct.toFixed(1)}% of portfolio`;
-      document.getElementById("metricFxVal").textContent = `NT$ ${state.exchangeRate.toFixed(2)}`;
+      renderCompositionBar(totalAssets);
 
       // Privacy button icon & text
       document.getElementById("privacyIconWrap").innerHTML = nums ? ICONS.eyeOff : ICONS.eye;
       document.getElementById("privacyLabel").textContent = nums ? "隱藏金額" : "顯示金額";
 
+      // Snapshot badge count
+      const snapBadge = document.getElementById("snapshotCountBadge");
+      if (snapBadge) snapBadge.textContent = Object.keys(state.dailySnapshots).length;
+
       // Footer time
       document.getElementById("footerTime").textContent = new Date().toLocaleString("zh-TW", { hour12: false });
 
-      renderLedger(totalNetWorth);
+      renderLedger(totalAssets);
+      renderLoanDashboard();
       if (state.allocExpanded) renderAllocChart();
     }
 
-    // ── RENDER LEDGER (桌面＋手機橫向表格 / 手機直向極簡卡片) ─────
+    // ── RENDER LEDGER (US Stocks 旁顯示即時美金匯率) ───────────────
     function renderLedger(totalNetWorth = 0) {
       const container = document.getElementById("ledgerContainer");
       container.innerHTML = "";
@@ -1713,9 +2101,7 @@
 
         const groupedMap = new Map();
         for (const a of filteredCat) {
-          if (!groupedMap.has(a.symbol)) {
-            groupedMap.set(a.symbol, { ...a, underlying: [] });
-          }
+          if (!groupedMap.has(a.symbol)) groupedMap.set(a.symbol, { ...a, underlying: [] });
           groupedMap.get(a.symbol).underlying.push(a);
         }
 
@@ -1756,6 +2142,11 @@
         const card = document.createElement("div");
         card.className = "apple-card overflow-hidden";
 
+        // 美金匯率文字膠囊：直接顯示在 US Stocks 標題旁邊
+        const fxInlinePill = catKey === "us_stock"
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap" style="background-color: var(--bg-subtle); color: var(--subtext);">USD/TWD <strong style="color: var(--text);">${state.exchangeRate.toFixed(2)}</strong></span>`
+          : "";
+
         let brokerSegHtml = "";
         if (catKey === "us_stock") {
           brokerSegHtml = `
@@ -1771,7 +2162,6 @@
         if (catAssets.length === 0) {
           contentHtml = `<div class="py-10 text-center text-sm" style="color: var(--subtext);">此帳戶檢視模式下目前無持有資產。</div>`;
         } else {
-          // 電腦版 & 手機打橫（Landscape）完整表格（包含 Avg Cost）
           const desktopTable = `
             <div class="ledger-desktop-table overflow-x-auto">
               <table class="w-full border-collapse">
@@ -1833,12 +2223,12 @@
                       <tr class="ledger-row text-xs md:text-sm" style="border-color: var(--border);">
                         <td class="py-3 md:py-3.5 pl-4 md:pl-6 pr-2 md:pr-3">
                           <div class="flex items-center gap-2.5 md:gap-3">
-                            <div class="hidden md:flex w-9 h-9 rounded-xl items-center justify-center font-bold text-xs shrink-0" style="background-color: ${catColor}1A; color: ${catColor};">
-                              ${shortSym.slice(0, 4)}
-                            </div>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg font-bold font-mono text-xs whitespace-nowrap shrink-0" style="background-color: ${catColor}1A; color: ${catColor};">
+                              ${shortSym}
+                            </span>
                             <div class="min-w-0">
-                              <div class="font-bold tracking-tight flex items-center whitespace-nowrap">${shortSym}${multiBadge}</div>
-                              <div class="hidden lg:block text-xs truncate max-w-[200px]" style="color: var(--subtext);">${a.name}</div>
+                              <div class="flex items-center whitespace-nowrap">${multiBadge}</div>
+                              <div class="hidden lg:block preview-hide-landscape text-xs truncate max-w-[180px]" style="color: var(--subtext);">${a.name}</div>
                             </div>
                           </div>
                         </td>
@@ -1851,7 +2241,7 @@
                           <div class="font-bold font-mono tabular-nums">${nums ? fmtTWD(a.totalValueTWD) : "••••••••"}</div>
                         </td>
                         <td class="py-3 md:py-3.5 pl-2 pr-4 md:pr-6 text-right">
-                          <button class="btn-edit-asset apple-btn w-8 h-8 p-0" title="調整股數與成本" data-symbol="${a.symbol}" data-cat="${catKey}">
+                          <button class="btn-edit-asset apple-btn w-8 h-8 p-0" title="調整股數、成本或加碼試算" data-symbol="${a.symbol}" data-cat="${catKey}">
                             ${ICONS.sliders}
                           </button>
                         </td>
@@ -1863,7 +2253,6 @@
             </div>
           `;
 
-          // 手機直向（Portrait）極簡卡片清單：僅保留自適應寬度的有底色代號徽章，並以三欄網格舒展顯示數據
           const mobileList = `
             <div class="ledger-mobile-list divide-y" style="border-color: var(--border);">
               ${catAssets.map(a => {
@@ -1879,7 +2268,6 @@
 
                 return `
                   <div class="px-4 py-4 space-y-3.5" style="border-color: var(--border);">
-                    <!-- 上排：自適應色塊代號 + 總市值與總報酬 -->
                     <div class="flex items-start justify-between gap-3">
                       <div class="flex items-center gap-2 flex-wrap min-w-0 pt-0.5">
                         <span class="inline-flex items-center px-3 py-1.5 rounded-xl font-bold font-mono text-sm tracking-tight whitespace-nowrap" style="background-color: ${catColor}1A; color: ${catColor};">
@@ -1897,7 +2285,6 @@
                       </div>
                     </div>
 
-                    <!-- 下排：三欄式數據網格（股數 / 現價 / 今日）+ 編輯按鈕 -->
                     <div class="flex items-center justify-between gap-3 pt-3" style="border-top: 1px dashed var(--border);">
                       ${catKey !== "cash" ? `
                         <div class="grid grid-cols-3 gap-2 flex-1 min-w-0">
@@ -1920,7 +2307,7 @@
                           <div class="text-xs font-semibold font-mono tabular-nums" style="color: var(--text);">${nums ? fmtQty(a.quantity) : "••••"}</div>
                         </div>
                       `}
-                      <button class="btn-edit-asset apple-btn w-8 h-8 p-0 shrink-0" title="調整股數與成本" data-symbol="${a.symbol}" data-cat="${catKey}">
+                      <button class="btn-edit-asset apple-btn w-8 h-8 p-0 shrink-0" title="調整股數、成本或加碼試算" data-symbol="${a.symbol}" data-cat="${catKey}">
                         ${ICONS.sliders}
                       </button>
                     </div>
@@ -1933,13 +2320,13 @@
           contentHtml = desktopTable + mobileList;
         }
 
-        // 分類標題卡片：已移除分類後方的比例數字（例如 50.1% / 39.2%）
         card.innerHTML = `
           <div class="p-5 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-bottom: 1px solid var(--border);">
             <div>
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${catColor};"></span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catColor};"></span>
                 <h3 class="text-base sm:text-lg font-bold tracking-tight">${CATEGORY_LABELS[catKey]}</h3>
+                ${fxInlinePill}
               </div>
               ${brokerSegHtml}
             </div>
@@ -1967,7 +2354,7 @@
       });
     }
 
-    // ── CHARTS (ALLOCATION & PERFORMANCE HISTORY) ─────────────────
+    // ── CHARTS (ALLOCATION & DUAL-CURVE PERFORMANCE HISTORY) ──────
     function renderAllocChart() {
       const plotEl = document.getElementById("allocChartPlot");
       const textColor = state.theme === "dark" ? "#F5F5F7" : "#1D1D1F";
@@ -1991,10 +2378,7 @@
           map[sym] = (map[sym] || 0) + a.totalValueTWD;
         }
         const sorted = Object.entries(map).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-        for (const [k, v] of sorted) {
-          labels.push(k);
-          values.push(v);
-        }
+        for (const [k, v] of sorted) { labels.push(k); values.push(v); }
       }
 
       if (!values.length) {
@@ -2032,13 +2416,11 @@
       Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
     }
 
-    // 歷史走勢專用：免代理直連（Binance / FinMind / Frankfurter）+ 美股分批限流
     async function fetchSymbolHistory(symbol, category, period, daysBack) {
       const startDate = new Date(Date.now() - (daysBack + 5) * 86400000).toISOString().slice(0, 10);
       const endDate = new Date().toISOString().slice(0, 10);
       const map = {};
 
-      // A. 匯率歷史：免代理直連 Frankfurter
       if (symbol === "USDTWD=X") {
         try {
           const res = await fetch(`https://api.frankfurter.app/${startDate}..${endDate}?from=USD&to=TWD`, { cache: "no-store" });
@@ -2054,7 +2436,6 @@
         } catch (_) {}
       }
 
-      // B. 加密貨幣歷史：免代理直連 Binance Klines
       if (category === "crypto" || symbol.endsWith("-USD")) {
         const base = symbol.replace(/-USD$/i, "").toUpperCase();
         const limit = Math.min(daysBack + 5, 400);
@@ -2063,48 +2444,38 @@
           if (res.ok) {
             const arr = await res.json();
             if (Array.isArray(arr) && arr.length > 0) {
-              for (const k of arr) {
-                const dt = new Date(k[0]).toISOString().slice(0, 10);
-                map[dt] = parseFloat(k[4]); // close price
-              }
+              for (const k of arr) map[new Date(k[0]).toISOString().slice(0, 10)] = parseFloat(k[4]);
               return map;
             }
           }
         } catch (_) {}
       }
 
-      // C. 台股歷史日K：免代理直連 FinMind（速度極快且穩定）
       if (category === "tw_stock") {
         const code = symbol.replace(/\.(TW|TWO)$/i, "");
         try {
-          const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(code)}&start_date=${startDate}`;
-          const res = await fetch(url, { cache: "no-store" });
+          const res = await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(code)}&start_date=${startDate}`, { cache: "no-store" });
           if (res.ok) {
-            const json = await res.json();
-            const rows = json?.data || [];
+            const rows = (await res.json())?.data || [];
             if (rows.length > 0) {
-              for (const r of rows) {
-                if (r.date && r.close > 0) map[r.date] = Number(r.close);
-              }
+              for (const r of rows) if (r.date && r.close > 0) map[r.date] = Number(r.close);
               return map;
             }
           }
         } catch (_) {}
       }
 
-      // D. 美股或其他：透過 CORS 代理抓 Yahoo Finance（修正 1w -> 5d 有效參數）
       const rangeMap = { "1w": "5d", "1mo": "1mo", "3mo": "3mo", "6mo": "6mo", "1y": "1y" };
       const yRange = rangeMap[period] || "1mo";
       try {
         const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${yRange}&interval=1d`;
-        const data = await fetchViaCorsProxy(url);
+        const data = await fetchViaCorsProxyRace(url, 6500);
         const res = data?.chart?.result?.[0];
         if (res && res.timestamp) {
           const closes = res.indicators?.quote?.[0]?.close || [];
           res.timestamp.forEach((ts, i) => {
             if (closes[i] != null && !isNaN(closes[i])) {
-              const dt = new Date(ts * 1000).toISOString().slice(0, 10);
-              map[dt] = Number(closes[i]);
+              map[new Date(ts * 1000).toISOString().slice(0, 10)] = Number(closes[i]);
             }
           });
         }
@@ -2123,14 +2494,10 @@
       const daysBack = daysMap[period] || 30;
       const cutoffDate = new Date(Date.now() - daysBack * 86400000).toISOString().slice(0, 10);
 
-      // 去重標的與類別
       const symCatPairs = [];
       const seen = new Set();
       for (const a of nonCash) {
-        if (!seen.has(a.symbol)) {
-          seen.add(a.symbol);
-          symCatPairs.push([a.symbol, a.category]);
-        }
+        if (!seen.has(a.symbol)) { seen.add(a.symbol); symCatPairs.push([a.symbol, a.category]); }
       }
       symCatPairs.push(["USDTWD=X", "fx"]);
 
@@ -2138,50 +2505,37 @@
       const dateSet = new Set();
       let completed = 0;
 
-      // 分批抓取（每批 2 檔，避免免費代理超限）
-      const batchSize = 2;
+      const batchSize = 3;
       for (let i = 0; i < symCatPairs.length; i += batchSize) {
         const batch = symCatPairs.slice(i, i + batchSize);
         await Promise.allSettled(
           batch.map(async ([sym, cat]) => {
             const map = await fetchSymbolHistory(sym, cat, period, daysBack);
             seriesMap[sym] = map;
-            for (const dt of Object.keys(map)) {
-              if (dt >= cutoffDate) dateSet.add(dt);
-            }
+            for (const dt of Object.keys(map)) if (dt >= cutoffDate) dateSet.add(dt);
             completed++;
             if (onProgress) onProgress(completed, symCatPairs.length);
           })
         );
-        if (i + batchSize < symCatPairs.length) {
-          await new Promise(r => setTimeout(r, 150));
-        }
       }
 
-      // 永遠補上今天日期，讓圖表最右側平滑接軌當前即時淨值
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getTaipeiDateStr();
       dateSet.add(todayStr);
       for (const [sym] of symCatPairs) {
         if (!seriesMap[sym]) seriesMap[sym] = {};
-        if (sym === "USDTWD=X") {
-          seriesMap[sym][todayStr] = state.exchangeRate || 32.5;
-        } else if (state.quoteMap[sym]?.price) {
-          seriesMap[sym][todayStr] = state.quoteMap[sym].price;
-        }
+        if (sym === "USDTWD=X") seriesMap[sym][todayStr] = state.exchangeRate || 32.5;
+        else if (state.quoteMap[sym]?.price) seriesMap[sym][todayStr] = state.quoteMap[sym].price;
       }
 
       const dates = [...dateSet].sort();
       if (!dates.length) return [];
 
-      // 為每個標的建立「向後填補 + 向前填補」初始值，避免假日缺值導致曲線驟降
       const lastVal = {};
       for (const [sym] of symCatPairs) {
         const symDates = Object.keys(seriesMap[sym] || {}).sort();
-        if (symDates.length > 0) {
-          lastVal[sym] = seriesMap[sym][symDates[0]];
-        } else if (sym === "USDTWD=X") {
-          lastVal[sym] = state.exchangeRate || 32.5;
-        } else {
+        if (symDates.length > 0) lastVal[sym] = seriesMap[sym][symDates[0]];
+        else if (sym === "USDTWD=X") lastVal[sym] = state.exchangeRate || 32.5;
+        else {
           const assetObj = nonCash.find(a => a.symbol === sym);
           lastVal[sym] = state.quoteMap[sym]?.price || assetObj?.average_cost || 0;
         }
@@ -2218,7 +2572,7 @@
       if (privacyHint) privacyHint.classList.add("hidden");
       plotEl.classList.add("hidden");
 
-      const rows = await fetchHistoricalSeries(state.perfPeriod, (done, total) => {
+      const backfilledRows = await fetchHistoricalSeries(state.perfPeriod, (done, total) => {
         loadingEl.textContent = `載入歷史數據中 (${done}/${total})…`;
       });
 
@@ -2226,14 +2580,12 @@
       plotEl.classList.remove("hidden");
       plotEl.innerHTML = "";
 
-      if (!rows.length) {
+      if (!backfilledRows.length) {
         plotEl.innerHTML = `<div class="text-center py-12 text-sm" style="color: var(--subtext);">無法載入歷史走勢，請稍後再試。</div>`;
         return;
       }
 
-      if (privacyHint) {
-        privacyHint.classList.toggle("hidden", state.numbersVisible);
-      }
+      if (privacyHint) privacyHint.classList.toggle("hidden", state.numbersVisible);
 
       const subColor = state.theme === "dark" ? "#98989D" : "#6E6E73";
       const gridColor = state.theme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)";
@@ -2244,14 +2596,42 @@
         crypto: getCategoryColor("crypto"),
         cash: getCategoryColor("cash")
       };
-      const lineColor = colorMap[state.perfClass] || "#0A84FF";
+      const realColor = colorMap[state.perfClass] || "#0A84FF";
+      const backfillColor = "#F59E0B"; // 橘色虛線區分股價回推
 
-      const yVals = rows.map(r => r[state.perfClass]).filter(v => typeof v === "number" && !isNaN(v));
-      const rawMin = Math.min(...yVals);
-      const rawMax = Math.max(...yVals);
+      const snapDates = Object.keys(state.dailySnapshots).sort();
+      const firstSnapDate = snapDates.length > 0 ? snapDates[0] : null;
+      const minChartDate = backfilledRows[0].date;
+
+      // 拆分為兩段：1) 回推預估曲線（橘色虛線）  2) 真實每日快照曲線（主題實線）
+      const backfillPts = [];
+      const realPts = [];
+
+      for (const r of backfilledRows) {
+        if (!firstSnapDate || r.date < firstSnapDate) {
+          backfillPts.push({ date: r.date, val: r[state.perfClass] });
+        }
+      }
+
+      for (const dt of snapDates) {
+        if (dt >= minChartDate) {
+          const s = state.dailySnapshots[dt];
+          if (s && typeof s[state.perfClass] === "number") {
+            realPts.push({ date: dt, val: s[state.perfClass] });
+          }
+        }
+      }
+
+      // 無縫銜接：讓回推線的最後一點接到第一個真實快照點
+      if (backfillPts.length > 0 && realPts.length > 0) {
+        backfillPts.push(realPts[0]);
+      }
+
+      const allVals = [...backfillPts.map(p => p.val), ...realPts.map(p => p.val)].filter(v => !isNaN(v));
+      const rawMin = Math.min(...allVals);
+      const rawMax = Math.max(...allVals);
       const span = rawMax - rawMin;
 
-      // 動態計算合適的 Y 軸金額刻度間隔與上下留白，避免折線被壓扁在頂端
       let yRange, yDtick;
       if (span <= 0) {
         const base = rawMax || 100000;
@@ -2268,24 +2648,44 @@
         yRange = [yMin, yMax];
       }
 
-      const trace = {
-        x: rows.map(r => r.date),
-        y: rows.map(r => r[state.perfClass]),
-        type: "scatter",
-        mode: "lines",
-        fill: "tozeroy",
-        fillcolor: `${lineColor}1A`,
-        line: { color: lineColor, width: 2.8, shape: "spline", smoothing: 0.4 },
-        hovertemplate: state.numbersVisible
-          ? "<b>%{x}</b><br>NT$ %{y:,.0f}<extra></extra>"
-          : "<b>%{x}</b><extra></extra>"
-      };
+      const traces = [];
+      if (backfillPts.length > 0) {
+        traces.push({
+          name: "股價回推 (預估)",
+          x: backfillPts.map(p => p.date),
+          y: backfillPts.map(p => p.val),
+          type: "scatter",
+          mode: "lines",
+          line: { color: backfillColor, width: 2.3, dash: "dot", shape: "spline", smoothing: 0.35 },
+          hovertemplate: state.numbersVisible
+            ? "<b>%{x}</b> (回推預估)<br>NT$ %{y:,.0f}<extra></extra>"
+            : "<b>%{x}</b> (回推預估)<extra></extra>"
+        });
+      }
+
+      if (realPts.length > 0) {
+        traces.push({
+          name: "真實淨值快照",
+          x: realPts.map(p => p.date),
+          y: realPts.map(p => p.val),
+          type: "scatter",
+          mode: realPts.length === 1 ? "markers" : "lines+markers",
+          fill: realPts.length > 1 ? "tozeroy" : "none",
+          fillcolor: `${realColor}1F`,
+          line: { color: realColor, width: 3, shape: "spline", smoothing: 0.35 },
+          marker: { color: realColor, size: realPts.length === 1 ? 8 : 5 },
+          hovertemplate: state.numbersVisible
+            ? "<b>%{x}</b> (真實快照)<br>NT$ %{y:,.0f}<extra></extra>"
+            : "<b>%{x}</b> (真實快照)<extra></extra>"
+        });
+      }
 
       const layout = {
-        margin: { l: 12, r: 16, t: 12, b: 30 },
+        margin: { l: 12, r: 16, t: 10, b: 30 },
         height: 270,
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
+        showlegend: false,
         xaxis: { showgrid: false, tickfont: { color: subColor, size: 10.5 } },
         yaxis: {
           showgrid: true,
@@ -2301,18 +2701,28 @@
         }
       };
 
-      Plotly.newPlot(plotEl, [trace], layout, { displayModeBar: false, responsive: true });
+      Plotly.newPlot(plotEl, traces, layout, { displayModeBar: false, responsive: true });
       requestAnimationFrame(() => Plotly.Plots.resize(plotEl));
     }
 
-    // ── ADD / EDIT / DELETE ASSETS ────────────────────────────────
+    // ── EDIT ASSET + 🧮 買進攤平與倉位試算器 (WHAT-IF SIMULATOR) ──
     function openEditModal(symbol, catKey) {
       const modal = document.getElementById("editModal");
+      const tabsEl = document.getElementById("editModalTabs");
+      const adjustPane = document.getElementById("editModalAdjustPane");
+      const simPane = document.getElementById("editModalSimPane");
+
       document.getElementById("editModalTitle").textContent = `調整 ${symbol.split(".")[0]} 部位`;
-      const content = document.getElementById("editModalContent");
       const items = state.assets.filter(a => a.symbol === symbol && a.category === catKey);
 
-      content.innerHTML = items.map((u, idx) => `
+      // 重設回「調整部位」分頁；現金隱藏試算分頁
+      tabsEl.classList.toggle("hidden", catKey === "cash");
+      adjustPane.classList.remove("hidden");
+      simPane.classList.add("hidden");
+      tabsEl.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "adjust"));
+
+      // 1. 渲染「調整部位」分頁
+      adjustPane.innerHTML = items.map((u, idx) => `
         <div class="p-4 rounded-2xl space-y-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
           <div class="text-xs font-semibold" style="color: var(--subtext);">帳戶：${ACCOUNT_LABELS[u.account || "Default"] || u.account}</div>
           <div class="grid grid-cols-2 gap-3">
@@ -2332,16 +2742,14 @@
         </div>
       `).join("");
 
-      content.querySelectorAll(".btn-save-edit").forEach(btn => {
+      adjustPane.querySelectorAll(".btn-save-edit").forEach(btn => {
         btn.addEventListener("click", async () => {
           const id = btn.dataset.id;
           const idx = btn.dataset.idx;
-          const nq = parseFloat(document.getElementById(`edit_qty_${idx}`).value) || 0;
-          const nc = parseFloat(document.getElementById(`edit_cost_${idx}`).value) || 0;
           const target = state.assets.find(s => (s.id || s.symbol) === id);
           if (target) {
-            target.quantity = nq;
-            target.average_cost = nc;
+            target.quantity = parseFloat(document.getElementById(`edit_qty_${idx}`).value) || 0;
+            target.average_cost = parseFloat(document.getElementById(`edit_cost_${idx}`).value) || 0;
             state.perfCache = {};
             computePortfolio();
             renderAll();
@@ -2351,10 +2759,9 @@
         });
       });
 
-      content.querySelectorAll(".btn-del-edit").forEach(btn => {
+      adjustPane.querySelectorAll(".btn-del-edit").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const id = btn.dataset.id;
-          state.assets = state.assets.filter(s => (s.id || s.symbol) !== id);
+          state.assets = state.assets.filter(s => (s.id || s.symbol) !== btn.dataset.id);
           state.perfCache = {};
           computePortfolio();
           renderAll();
@@ -2363,10 +2770,211 @@
         });
       });
 
+      // 2. 渲染「🧮 加碼攤平試算」分頁
+      if (catKey !== "cash" && items.length > 0) {
+        const curr = (catKey === "us_stock" || catKey === "crypto") ? "USD" : "TWD";
+        const fx = curr === "USD" ? state.exchangeRate : 1;
+        const curPrice = state.quoteMap[symbol]?.price || items[0].average_cost || 1;
+        const totalPortfolioTWD = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
+        const curSymbolValueTWD = state.portfolio.filter(a => a.symbol === symbol).reduce((s, a) => s + a.totalValueTWD, 0);
+
+        simPane.innerHTML = `
+          <div class="p-4 rounded-2xl space-y-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--subtext);">選擇加碼帳戶</label>
+              <select id="simAccountSelect" class="apple-input w-full px-3 py-2 text-sm" style="background-color: var(--bg-elevated);">
+                ${items.map((u, idx) => `<option value="${idx}">${ACCOUNT_LABELS[u.account || "Default"] || u.account} (現有 ${fmtQty(u.quantity)} 股)</option>`).join("")}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1" style="color: var(--subtext);">預計買進價 (${curr})</label>
+                <input id="simBuyPrice" type="number" step="any" min="0" value="${curPrice.toFixed(2)}" class="apple-input w-full px-3 py-2 text-sm font-mono" style="background-color: var(--bg-elevated);" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1" style="color: var(--subtext);">投入方式</label>
+                <select id="simInputMode" class="apple-input w-full px-3 py-2 text-sm" style="background-color: var(--bg-elevated);">
+                  <option value="amount_twd">投入台幣金額</option>
+                  <option value="shares">直接輸入股數</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label id="simInputLabel" class="block text-xs font-semibold mb-1" style="color: var(--subtext);">預計投入金額 (NT$)</label>
+              <input id="simInputVal" type="number" step="any" min="0" placeholder="例如 100000" class="apple-input w-full px-3 py-2 text-sm font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+          </div>
+
+          <div id="simResultBox" class="p-4 rounded-2xl space-y-2 text-xs" style="background-color: var(--blue-bg); border: 1px solid var(--blue);">
+            <div class="font-bold text-sm" style="color: var(--blue);">試算結果預覽</div>
+            <div class="flex justify-between"><span>預計買進股數：</span><strong id="simResShares" class="font-mono">-</strong></div>
+            <div class="flex justify-between"><span>加碼後新總股數：</span><strong id="simResNewQty" class="font-mono">-</strong></div>
+            <div class="flex justify-between"><span>新平均成本 (${curr})：</span><strong id="simResNewCost" class="font-mono">-</strong></div>
+            <div class="flex justify-between"><span>標的佔總資產新比例：</span><strong id="simResNewPct" class="font-mono">-</strong></div>
+          </div>
+
+          <button id="btnConfirmSimBuy" type="button" class="apple-btn-primary w-full py-2.5 text-sm">
+            確認買入並更新庫存
+          </button>
+        `;
+
+        let lastCalc = null;
+        const recalcSim = () => {
+          const accIdx = parseInt(document.getElementById("simAccountSelect").value, 10) || 0;
+          const u = items[accIdx];
+          const buyPrice = parseFloat(document.getElementById("simBuyPrice").value) || 0;
+          const mode = document.getElementById("simInputMode").value;
+          const rawVal = parseFloat(document.getElementById("simInputVal").value) || 0;
+
+          document.getElementById("simInputLabel").textContent = mode === "amount_twd"
+            ? "預計投入金額 (NT$)"
+            : "預計買進股數 (Shares)";
+
+          if (buyPrice <= 0 || rawVal <= 0) {
+            lastCalc = null;
+            document.getElementById("simResShares").textContent = "-";
+            document.getElementById("simResNewQty").textContent = "-";
+            document.getElementById("simResNewCost").textContent = "-";
+            document.getElementById("simResNewPct").textContent = "-";
+            return;
+          }
+
+          const addShares = mode === "amount_twd" ? (rawVal / (buyPrice * fx)) : rawVal;
+          const addValueTWD = addShares * buyPrice * fx;
+          const oldQty = Number(u.quantity) || 0;
+          const oldCost = Number(u.average_cost) || 0;
+          const newQty = oldQty + addShares;
+          const newAvgCost = newQty > 0 ? ((oldQty * oldCost) + (addShares * buyPrice)) / newQty : buyPrice;
+
+          const newTotalPort = totalPortfolioTWD + addValueTWD;
+          const newSymPct = newTotalPort > 0 ? ((curSymbolValueTWD + addValueTWD) / newTotalPort) * 100 : 0;
+          const costDiffPct = oldCost > 0 ? ((newAvgCost - oldCost) / oldCost) * 100 : 0;
+
+          lastCalc = { id: u.id, newQty, newAvgCost };
+          document.getElementById("simResShares").textContent = `${fmtQty(addShares)} 股 (${fmtTWD(addValueTWD)})`;
+          document.getElementById("simResNewQty").textContent = `${fmtQty(newQty)} 股`;
+          document.getElementById("simResNewCost").textContent = `${fmtForeign(newAvgCost, curr)} (${costDiffPct >= 0 ? "+" : ""}${costDiffPct.toFixed(2)}%)`;
+          document.getElementById("simResNewPct").textContent = `${newSymPct.toFixed(1)}%`;
+        };
+
+        ["simAccountSelect", "simBuyPrice", "simInputMode", "simInputVal"].forEach(id => {
+          document.getElementById(id).addEventListener("input", recalcSim);
+          document.getElementById(id).addEventListener("change", recalcSim);
+        });
+
+        document.getElementById("btnConfirmSimBuy").addEventListener("click", async () => {
+          if (!lastCalc) { showToast("請先輸入有效的買進價格與數量/金額"); return; }
+          const target = state.assets.find(s => (s.id || s.symbol) === lastCalc.id);
+          if (target) {
+            target.quantity = Number(lastCalc.newQty.toFixed(6));
+            target.average_cost = Number(lastCalc.newAvgCost.toFixed(4));
+            state.perfCache = {};
+            computePortfolio();
+            renderAll();
+            await saveAssetsToCloud(true);
+            modal.classList.add("hidden");
+          }
+        });
+      }
+
       modal.classList.remove("hidden");
     }
 
-    // Yahoo Ticker Search
+    document.querySelectorAll("#editModalTabs .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#editModalTabs .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isSim = btn.dataset.tab === "simulate";
+        document.getElementById("editModalAdjustPane").classList.toggle("hidden", isSim);
+        document.getElementById("editModalSimPane").classList.toggle("hidden", !isSim);
+      });
+    });
+
+    // ── LOAN SETTINGS MODAL ───────────────────────────────────────
+    function renderLoanEditorRows(tempLoans) {
+      const listEl = document.getElementById("loanEditorList");
+      listEl.innerHTML = tempLoans.map((l, idx) => `
+        <div class="p-4 rounded-2xl space-y-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" data-idx="${idx}" data-field="name" value="${l.name}" placeholder="銀行名稱" class="loan-field apple-input flex-1 px-3 py-1.5 text-sm font-bold" style="background-color: var(--bg-elevated);" />
+            <button type="button" class="btn-del-loan text-xs px-2.5 py-1.5 rounded-full font-semibold text-white cursor-pointer" data-idx="${idx}" style="background-color: var(--red-bright);">刪除</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--subtext);">借貸金額 (NT$)</label>
+              <input type="number" step="10000" min="0" data-idx="${idx}" data-field="principal" value="${l.principal}" class="loan-field apple-input w-full px-2.5 py-1.5 text-xs font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--subtext);">年利率 (%)</label>
+              <input type="number" step="0.01" min="0" data-idx="${idx}" data-field="annualRate" value="${l.annualRate}" class="loan-field apple-input w-full px-2.5 py-1.5 text-xs font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--subtext);">總期數 (月)</label>
+              <input type="number" step="1" min="1" data-idx="${idx}" data-field="totalPeriods" value="${l.totalPeriods}" class="loan-field apple-input w-full px-2.5 py-1.5 text-xs font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--subtext);">預計開始還款日</label>
+              <input type="date" data-idx="${idx}" data-field="startDate" value="${l.startDate}" class="loan-field apple-input w-full px-2.5 py-1.5 text-xs font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--subtext);">每月固定繳款日 (1-28)</label>
+              <input type="number" min="1" max="28" data-idx="${idx}" data-field="dueDay" value="${l.dueDay}" class="loan-field apple-input w-full px-2.5 py-1.5 text-xs font-mono" style="background-color: var(--bg-elevated);" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".loan-field").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const i = parseInt(inp.dataset.idx, 10);
+          const f = inp.dataset.field;
+          tempLoans[i][f] = ["principal", "annualRate", "totalPeriods", "dueDay"].includes(f)
+            ? (parseFloat(inp.value) || 0)
+            : inp.value;
+        });
+      });
+
+      listEl.querySelectorAll(".btn-del-loan").forEach(btn => {
+        btn.addEventListener("click", () => {
+          tempLoans.splice(parseInt(btn.dataset.idx, 10), 1);
+          renderLoanEditorRows(tempLoans);
+        });
+      });
+    }
+
+    let editingLoansBuffer = [];
+    document.getElementById("btnOpenLoanModal").addEventListener("click", () => {
+      editingLoansBuffer = state.loans.map(l => ({ ...l }));
+      renderLoanEditorRows(editingLoansBuffer);
+      document.getElementById("loanModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnAddLoanRow").addEventListener("click", () => {
+      editingLoansBuffer.push({
+        id: `loan_${Date.now()}`,
+        name: "新銀行貸款",
+        principal: 500000,
+        annualRate: 2.5,
+        totalPeriods: 84,
+        startDate: getTaipeiDateStr(),
+        dueDay: 10
+      });
+      renderLoanEditorRows(editingLoansBuffer);
+    });
+
+    document.getElementById("btnSaveLoans").addEventListener("click", async () => {
+      state.loans = editingLoansBuffer.map(l => ({
+        ...l,
+        dueDay: Math.min(28, Math.max(1, parseInt(l.dueDay, 10) || 5))
+      }));
+      document.getElementById("loanModal").classList.add("hidden");
+      renderAll();
+      await saveLoansToCloud();
+    });
+
+    // ── ADD ASSET & SEARCH ────────────────────────────────────────
     document.getElementById("btnSearchTicker").addEventListener("click", async () => {
       const kw = document.getElementById("searchTickerInput").value.trim();
       const box = document.getElementById("searchResults");
@@ -2374,8 +2982,7 @@
       box.classList.remove("hidden");
       box.innerHTML = `<div class="p-3 text-xs text-center" style="color: var(--subtext);">搜尋中…</div>`;
       try {
-        const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(kw)}`;
-        const data = await fetchViaCorsProxy(url);
+        const data = await fetchViaCorsProxyRace(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(kw)}`, 6000);
         const quotes = (data.quotes || []).filter(q => q.symbol && ["EQUITY","ETF","MUTUALFUND","CRYPTOCURRENCY","CURRENCY"].includes(q.quoteType));
         if (!quotes.length) {
           box.innerHTML = `<div class="p-3 text-xs text-center" style="color: var(--subtext);">找不到符合的代號，可直接於下方手動輸入。</div>`;
@@ -2416,15 +3023,7 @@
       const cost = parseFloat(document.getElementById("addCost").value) || 0;
 
       if (!sym) return;
-      state.assets.push({
-        id: `${sym}_${Date.now()}`,
-        name,
-        symbol: sym,
-        category: cat,
-        account: acc,
-        quantity: qty,
-        average_cost: cost
-      });
+      state.assets.push({ id: `${sym}_${Date.now()}`, name, symbol: sym, category: cat, account: acc, quantity: qty, average_cost: cost });
       state.perfCache = {};
       document.getElementById("addAssetForm").reset();
       document.getElementById("addModal").classList.add("hidden");
@@ -2434,7 +3033,7 @@
       refreshMarketData(false);
     });
 
-    // ── SETTINGS & JSON EXPORT/IMPORT ─────────────────────────────
+    // ── SETTINGS & JSON BACKUP ────────────────────────────────────
     function openSettingsModal() {
       document.getElementById("inputGeminiKey").value = state.geminiApiKey || "";
       document.getElementById("inputFinnhubKey").value = state.finnhubApiKey || "";
@@ -2443,24 +3042,14 @@
 
     document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
     document.getElementById("btnWarnOpenSettings").addEventListener("click", openSettingsModal);
-
-    document.getElementById("btnSaveSettings").addEventListener("click", async () => {
-      const key = document.getElementById("inputGeminiKey").value.trim();
-      await saveGeminiKeyToCloud(key);
-    });
-
-    document.getElementById("btnSaveFinnhub").addEventListener("click", async () => {
-      const key = document.getElementById("inputFinnhubKey").value.trim();
-      await saveFinnhubKeyToCloud(key);
-    });
+    document.getElementById("btnSaveSettings").addEventListener("click", () => saveGeminiKeyToCloud(document.getElementById("inputGeminiKey").value.trim()));
+    document.getElementById("btnSaveFinnhub").addEventListener("click", () => saveFinnhubKeyToCloud(document.getElementById("inputFinnhubKey").value.trim()));
 
     document.getElementById("btnExportJson").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state.assets, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `tony_assets_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
+      a.href = url; a.download = `tony_assets_${getTaipeiDateStr()}.json`; a.click();
       URL.revokeObjectURL(url);
       showToast("已下載 JSON 備份檔");
     });
@@ -2469,23 +3058,16 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        document.getElementById("importJsonText").value = ev.target.result;
-      };
+      reader.onload = (ev) => { document.getElementById("importJsonText").value = ev.target.result; };
       reader.readAsText(file);
     });
 
     document.getElementById("btnImportJson").addEventListener("click", async () => {
       const raw = document.getElementById("importJsonText").value.trim();
-      if (!raw) {
-        showToast("請先選擇 JSON 檔案或貼上 JSON 內容");
-        return;
-      }
+      if (!raw) { showToast("請先選擇 JSON 檔案或貼上 JSON 內容"); return; }
       try {
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw new Error("JSON 必須為非空陣列");
-        }
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error("JSON 必須為非空陣列");
         state.assets = parsed.map((item, idx) => ({
           id: item.id || `${item.symbol || "ASSET"}_${Date.now()}_${idx}`,
           name: item.name || item.symbol || "Unknown",
@@ -2506,11 +3088,9 @@
       }
     });
 
-    // ── AI PORTFOLIO ADVISOR (GEMINI REST API) ────────────────────
+    // ── AI PORTFOLIO ADVISOR (整合貸款月付金與加權利率) ───────────
     function updateAiKeyWarning() {
-      const warn = document.getElementById("aiKeyWarning");
-      if (!state.geminiApiKey) warn.classList.remove("hidden");
-      else warn.classList.add("hidden");
+      document.getElementById("aiKeyWarning").classList.toggle("hidden", !!state.geminiApiKey);
     }
 
     function renderChat() {
@@ -2518,8 +3098,8 @@
       if (!state.chatHistory.length) {
         box.innerHTML = `
           <div class="text-center py-8 px-4">
-            <div class="text-sm font-medium mb-1" style="color: var(--text);">準備好檢視本季資產配置了嗎？</div>
-            <div class="text-xs" style="color: var(--subtext);">點擊下方「一鍵深度分析」或選擇快速指令，由您的專屬量化投資經理人即時診斷。</div>
+            <div class="text-sm font-medium mb-1" style="color: var(--text);">準備好檢視本季資產配置與負債現金流了嗎？</div>
+            <div class="text-xs" style="color: var(--subtext);">AI 顧問將自動讀取您的持倉、現金水位以及每月貸款月付金與加權利率進行綜合診斷。</div>
           </div>
         `;
         return;
@@ -2553,14 +3133,10 @@
       try {
         const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
         if (listRes.ok) {
-          const listData = await listRes.json();
-          const available = (listData.models || [])
+          const available = ((await listRes.json()).models || [])
             .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
             .map(m => m.name);
-
-          const preferred = available.filter(m =>
-            !["preview", "experimental", "computer"].some(bad => m.includes(bad))
-          );
+          const preferred = available.filter(m => !["preview", "experimental", "computer"].some(bad => m.includes(bad)));
           const sorted = [
             ...preferred.filter(m => m.includes("1.5-flash")),
             ...preferred.filter(m => m.includes("flash") && !m.includes("1.5-flash")),
@@ -2573,22 +3149,17 @@
       let lastErr = "無法連線至 Gemini API";
       for (const modelName of candidateModels.slice(0, 5)) {
         try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: fullPrompt }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
           });
           const data = await res.json();
           if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
             return data.candidates[0].content.parts[0].text;
           }
           lastErr = data?.error?.message || `HTTP ${res.status}`;
-        } catch (e) {
-          lastErr = e.message;
-        }
+        } catch (e) { lastErr = e.message; }
       }
       throw new Error(lastErr);
     }
@@ -2600,22 +3171,37 @@
         return;
       }
 
-      const totalNetWorth = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
-      let portfolioData = `【投資組合現況】總淨值: NT$ ${Math.round(totalNetWorth).toLocaleString("en-US")}\n\n`;
-      portfolioData += "| 標的 | 類別 | 持倉數量 | 目前單價 | 市場總值(TWD) | 未實現盈虧(TWD) | 未實現盈虧% | 佔比% |\n";
-      portfolioData += "|---|---|---|---|---|---|---|---|\n";
+      const totalAssets = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
+      const loanSum = getLoanSummary();
+      const netAfterLoan = totalAssets - loanSum.totalRemaining;
+
+      let portfolioData = `【投資組合與負債現況】\n`;
+      portfolioData += `- 總資產價值: ${fmtTWD(totalAssets)}\n`;
+      portfolioData += `- 剩餘貸款負債: ${fmtTWD(loanSum.totalRemaining)}\n`;
+      portfolioData += `- 扣除貸款後淨資產: ${fmtTWD(netAfterLoan)}\n`;
+      portfolioData += `- 美元/台幣匯率: ${state.exchangeRate.toFixed(2)}\n\n`;
+
+      portfolioData += `【持倉明細】\n| 標的 | 類別 | 持倉數量 | 目前單價 | 市場總值(TWD) | 未實現盈虧(TWD) | 未實現盈虧% | 佔比% |\n|---|---|---|---|---|---|---|---|\n`;
       for (const a of state.portfolio) {
-        const pct = totalNetWorth ? (a.totalValueTWD / totalNetWorth) * 100 : 0;
+        const pct = totalAssets ? (a.totalValueTWD / totalAssets) * 100 : 0;
         const pr = a.category !== "cash" ? fmtForeign(a.currentPrice, a.currency) : "-";
         const pnl = a.category !== "cash" ? fmtTWD(a.unrealizedPnlTWD) : "-";
         const pnlp = a.category !== "cash" ? `${a.unrealizedPnlPercent.toFixed(2)}%` : "-";
         portfolioData += `| ${a.symbol} | ${a.category} | ${a.quantity.toFixed(4)} | ${pr} | ${fmtTWD(a.totalValueTWD)} | ${pnl} | ${pnlp} | ${pct.toFixed(1)}% |\n`;
       }
 
+      portfolioData += `\n【貸款負債與每月還款現金流】\n`;
+      portfolioData += `- 每月總應繳金額: ${fmtTWD(loanSum.totalMonthly)}\n`;
+      portfolioData += `- 加權平均年利率: ${loanSum.weightedRate.toFixed(2)}%\n`;
+      portfolioData += `- 整體還款進度: ${loanSum.overallProgress.toFixed(1)}%\n`;
+      for (const l of loanSum.details) {
+        portfolioData += `  - ${l.name}: 剩餘本金 ${fmtTWD(l.remainingPrincipal)} / 利率 ${l.annualRate.toFixed(2)}% / 每月應繳 ${fmtTWD(l.monthlyPayment)} / 剩餘 ${l.remainingPeriods} 期 (每月 ${l.dueDay} 號繳款)\n`;
+      }
+
       const fullPrompt = `${AI_SYSTEM_PROMPT}\n\n---\n\n${portfolioData}\n\n使用者指令: ${userMsg}`;
 
       state.chatHistory.push({ role: "user", content: userMsg });
-      state.chatHistory.push({ role: "assistant", content: "正在研判總經數據與資產配置，量化引擎運行中…" });
+      state.chatHistory.push({ role: "assistant", content: "正在研判總經數據、資產配置與貸款現金流，量化引擎運行中…" });
       renderChat();
 
       try {
@@ -2627,21 +3213,9 @@
       renderChat();
     }
 
-    document.getElementById("btnOneClickAI").addEventListener("click", () => {
-      sendAiPrompt("請執行完整的四步驟深度分析。");
-    });
-
-    document.querySelectorAll(".ai-quick-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        sendAiPrompt(btn.dataset.prompt);
-      });
-    });
-
-    document.getElementById("btnClearChat").addEventListener("click", () => {
-      state.chatHistory = [];
-      renderChat();
-    });
-
+    document.getElementById("btnOneClickAI").addEventListener("click", () => sendAiPrompt("請執行完整的四步驟深度分析（含貸款現金流評估）。"));
+    document.querySelectorAll(".ai-quick-chip").forEach(btn => btn.addEventListener("click", () => sendAiPrompt(btn.dataset.prompt)));
+    document.getElementById("btnClearChat").addEventListener("click", () => { state.chatHistory = []; renderChat(); });
     document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("chatInput");
@@ -2669,40 +3243,52 @@
       if (state.perfExpanded) renderPerfChart();
     });
 
-    document.getElementById("btnOpenAdd").addEventListener("click", () => {
-      document.getElementById("addModal").classList.remove("hidden");
+    // 扣除貸款淨值切換
+    document.getElementById("btnToggleNetAfterLoan").addEventListener("click", () => {
+      state.deductLoans = !state.deductLoans;
+      localStorage.setItem("tony_deduct_loans", String(state.deductLoans));
+      renderAll();
     });
 
-    document.querySelectorAll(".close-modal").forEach(btn => {
-      btn.addEventListener("click", () => {
-        btn.closest(".modal-backdrop").classList.add("hidden");
-      });
+    // 貸款儀表板收合 / 展開
+    document.getElementById("toggleLoanDetails").addEventListener("click", () => {
+      state.loanExpanded = !state.loanExpanded;
+      document.getElementById("loanDetailsBody").classList.toggle("hidden", !state.loanExpanded);
+      document.getElementById("loanChevron").textContent = state.loanExpanded ? "收合細項 ▴" : "展開細項 ▾";
     });
 
-    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.classList.add("hidden");
-      });
+    // 電腦版一鍵手機預覽控制
+    document.getElementById("btnMobilePreview").addEventListener("click", () => {
+      state.previewMode = state.previewMode === "none" ? "portrait" : "none";
+      applyPreviewMode();
+    });
+    document.getElementById("btnPreviewRotate").addEventListener("click", () => {
+      state.previewMode = state.previewMode === "portrait" ? "landscape" : "portrait";
+      applyPreviewMode();
+    });
+    document.getElementById("btnPreviewExit").addEventListener("click", () => {
+      state.previewMode = "none";
+      applyPreviewMode();
     });
 
+    document.getElementById("btnOpenAdd").addEventListener("click", () => document.getElementById("addModal").classList.remove("hidden"));
+    document.querySelectorAll(".close-modal").forEach(btn => btn.addEventListener("click", () => btn.closest(".modal-backdrop").classList.add("hidden")));
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.add("hidden");
+    }));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden"));
-      }
+      if (e.key === "Escape") document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden"));
     });
 
-    // Ledger Category Tabs
     document.querySelectorAll("#ledgerCategoryTabs .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#ledgerCategoryTabs .seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.ledgerCategoryFilter = btn.dataset.cat;
-        const totalNetWorth = state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0);
-        renderLedger(totalNetWorth);
+        renderLedger(state.portfolio.reduce((s, a) => s + a.totalValueTWD, 0));
       });
     });
 
-    // Collapsible Charts
     document.getElementById("togglePerfChart").addEventListener("click", () => {
       state.perfExpanded = !state.perfExpanded;
       document.getElementById("perfChartBody").classList.toggle("hidden", !state.perfExpanded);
