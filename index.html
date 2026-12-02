@@ -246,6 +246,13 @@
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    #mainApp {
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
 
     /* ── APPLE CARDS & SURFACES ─────────────────────────────────── */
@@ -584,10 +591,7 @@
       <!-- [區塊 2] HOLDINGS LEDGER -->
       <section class="pt-1">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Holdings Ledger</h2>
-            <p class="text-xs mt-0.5" style="color: var(--subtext);">依市值由大到小排序，手機橫放可瀏覽完整成本欄位</p>
-          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Holdings Ledger</h2>
 
           <!-- Category Quick Filter Pills -->
           <div class="seg-group overflow-x-auto max-w-full" id="ledgerCategoryTabs">
@@ -605,10 +609,7 @@
       <!-- [區塊 3] 雙銀行貸款還款儀表板 (位於 Holdings Ledger 下方、圖表上方) -->
       <section class="pt-1">
         <div class="flex items-center justify-between gap-3 mb-3.5">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Loan Repayment Dashboard</h2>
-            <p class="text-xs mt-0.5" style="color: var(--subtext);">本息平均攤還 · 雙行合併進度與繳款日前 3 天自動提醒</p>
-          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Loan Repayment Dashboard</h2>
           <button id="btnOpenLoanModal" class="apple-btn h-8 px-3.5 text-xs">
             ⚙️ 設定貸款
           </button>
