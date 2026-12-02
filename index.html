@@ -2576,9 +2576,9 @@
             state.finnhubApiKey = d.finnhub_api_key;
             localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
           }
-          setCloudBadge("ok", "Cloud Synced");
+          setCloudBadge("ok", "Synced");
         } else {
-          setCloudBadge("ok", "Cloud Ready");
+          setCloudBadge("ok", "Ready");
         }
       } catch (err) {
         console.error("Firestore read error:", err);
@@ -2601,7 +2601,7 @@
           finnhub_api_key: state.finnhubApiKey,
           last_updated: new Date().toISOString()
         }, { merge: true });
-        setCloudBadge("ok", "Cloud Synced");
+        setCloudBadge("ok", "Synced");
         if (notify) showToast("已同步至 Firebase 雲端");
       } catch (err) {
         console.error("Firestore write error:", err);
