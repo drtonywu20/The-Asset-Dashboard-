@@ -36,7 +36,9 @@
       --orange: #FF9500;
       --seg-track: rgba(118, 118, 128, 0.12);
       --seg-active: #FFFFFF;
-      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.04);
+      --card-border: rgba(0, 0, 0, 0.05);
+      --card-radius: 20px;
       --hero-grad: radial-gradient(110% 100% at 90% 0%, rgba(0, 122, 255, 0.10) 0%, rgba(255, 255, 255, 0) 60%);
     }
 
@@ -59,7 +61,8 @@
       --orange: #FF9F0A;
       --seg-track: rgba(118, 118, 128, 0.24);
       --seg-active: #2C2C2E;
-      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.32);
+      --card-border: rgba(255, 255, 255, 0.07);
       --hero-grad: radial-gradient(110% 100% at 90% 0%, rgba(10, 132, 255, 0.18) 0%, rgba(22, 22, 24, 0) 65%);
     }
 
@@ -93,8 +96,8 @@
 
     .apple-card {
       background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
       box-shadow: var(--shadow-card);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -102,8 +105,8 @@
     .hero-card {
       background-color: var(--card);
       background-image: var(--hero-grad);
-      border: 1px solid var(--border);
-      border-radius: 26px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
       box-shadow: var(--shadow-card);
     }
 
@@ -258,14 +261,67 @@
     /* Hide scrollbar for horizontal filter bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Line icons */
+    .ico { width: 15px; height: 15px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Sync failure dot on the gear button */
+    .sync-error-dot { position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 999px; background-color: var(--red); border: 1.5px solid var(--card); }
+
+    /* iOS style grouped settings list */
+    .apple-card.settings-panel { background-color: var(--bg); }
+    html[data-theme="dark"] .settings-panel .seg-btn.active { background-color: #636366; }
+    .set-title { font-size: 12px; font-weight: 500; color: var(--subtext); padding: 0 14px 6px; }
+    .set-group { background-color: var(--card); border-radius: 14px; overflow: hidden; }
+    .set-group > * + * { border-top: 1px solid var(--border); }
+    .set-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 8px 14px; font-size: 14px; text-align: left; cursor: default; }
+    .set-link { justify-content: flex-start; color: var(--blue); cursor: pointer; }
+    .set-action { justify-content: center; color: var(--blue); font-weight: 600; cursor: pointer; }
+    .set-link:active, .set-action:active { background-color: var(--bg-subtle); }
+    .set-field { display: block; padding: 10px 14px; }
+    .set-field > span { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; }
+    .set-input { width: 100%; background: transparent; border: 0; outline: none; padding: 2px 0; font-size: 14px; color: var(--text); resize: vertical; }
+    .set-field:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+
+    /* Compact top bar on phones so the full title always fits */
+    @media (max-width: 639px) {
+      header .nav-inner { padding-left: 10px; padding-right: 10px; }
+      header .nav-brand { gap: 8px; }
+      header .nav-actions { gap: 4px; }
+    }
+    @media (max-width: 374px) {
+      header .nav-logo { width: 28px; height: 28px; }
+      header .nav-actions { gap: 3px; }
+    }
+    @media (max-width: 359px) {
+      header .nav-logo { display: none; }
+    }
+    body.preview-mobile-portrait header .nav-inner { padding-left: 10px; padding-right: 10px; }
+    body.preview-mobile-portrait header .nav-brand { gap: 8px; }
+    body.preview-mobile-portrait header .nav-actions { gap: 4px; }
+    body.preview-mobile-portrait header .nav-actions > button { width: auto; min-width: 32px; height: 32px; padding-left: 8px; padding-right: 8px; }
   </style>
 </head>
 <body>
 
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9L7 7m10 10l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8zM18 3v4m-2-2h4M18 16v4m-2-2h4"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M4 7h16M4 7l-2.5 6a3 3 0 005 0zM20 7l-2.5 6a3 3 0 005 0z"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M14 17h7v-7"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5zM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4l4-4 4 4M5 14v5h14v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4l4 4 4-4M5 14v5h14v-5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  </svg>
+
   <!-- Desktop Mobile Preview Floating Toolbar -->
   <div id="previewToolbar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full shadow-2xl" style="background: rgba(28,28,30,0.92); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.18); color: #FFF;">
-    <span id="previewModeLabel" class="text-xs font-semibold whitespace-nowrap">📱 iPhone 直向預覽 (393px)</span>
-    <button id="btnRotatePreview" type="button" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" style="background: rgba(255,255,255,0.14); color: #FFF;">🔄 旋轉螢幕</button>
+    <span id="previewModeLabel" class="text-xs font-semibold whitespace-nowrap">iPhone 直向預覽 (393px)</span>
+    <button id="btnRotatePreview" type="button" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" style="background: rgba(255,255,255,0.14); color: #FFF;">旋轉螢幕</button>
     <button id="btnExitPreview" type="button" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" style="background: #FF453A; color: #FFF;">✕ 結束預覽</button>
   </div>
 
@@ -292,25 +348,19 @@
 
     <!-- Sticky Frosted Glass Top Navbar -->
     <header class="glass-nav">
-      <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="nav-inner max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
         <!-- Brand & Sync Status -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #0A84FF, #5E5CE6);">
+        <div class="nav-brand flex items-center gap-2.5 shrink-0">
+          <div class="nav-logo w-8 h-8 rounded-xl shrink-0 flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #0A84FF, #5E5CE6);">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
             </svg>
           </div>
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-bold tracking-tight text-sm sm:text-base whitespace-nowrap truncate">Tony's <span style="color: var(--blue);">Assets</span></span>
-            <span id="cloudStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap" style="background-color: var(--bg-subtle); color: var(--subtext);">
-              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--orange);"></span>
-              連線中
-            </span>
-          </div>
+          <span class="font-bold tracking-tight text-sm sm:text-base whitespace-nowrap">Tony's <span style="color: var(--blue);">Assets</span></span>
         </div>
 
         <!-- Action Buttons (Always single-line, no text wrap) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="nav-actions flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="btnRefresh" type="button" title="更新報價" class="apple-btn w-8 h-8 sm:w-9 sm:h-9 p-0">
             <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -322,10 +372,6 @@
             <span id="privacyLabel" class="nav-label-sm hidden sm:inline">顯示金額</span>
           </button>
 
-          <button id="btnTheme" type="button" title="切換亮暗模式" class="apple-btn w-8 h-8 sm:w-9 sm:h-9 p-0">
-            <svg id="themeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
-          </button>
-
           <!-- Desktop-only Mobile Preview Toggle -->
           <button id="btnMobilePreview" type="button" title="電腦版手機預覽" class="apple-btn hidden lg:inline-flex w-9 h-9 p-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -334,7 +380,8 @@
             </svg>
           </button>
 
-          <button id="btnSettings" type="button" title="設定與備份" class="apple-btn w-8 h-8 sm:w-9 sm:h-9 p-0">
+          <button id="btnSettings" type="button" title="設定與備份" class="apple-btn relative w-8 h-8 sm:w-9 sm:h-9 p-0">
+            <span id="syncErrorDot" class="sync-error-dot hidden" aria-hidden="true"></span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <circle cx="12" cy="12" r="3" />
@@ -355,7 +402,7 @@
     <main class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-6 flex-1">
 
       <!-- 1. HERO CARD: Total Net Worth + Merged Unrealized P/L + Deduct Loan Toggle -->
-      <section class="hero-card p-5 sm:p-7">
+      <section class="hero-card p-5 sm:p-6">
         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div class="space-y-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -424,28 +471,28 @@
       <section class="space-y-4">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-xl font-bold tracking-tight">Loan Repayment Dashboard</h2>
-          <button id="btnOpenLoanModal" type="button" class="apple-btn px-3.5 py-1.5 text-xs">⚙️ 設定貸款</button>
+          <button id="btnOpenLoanModal" type="button" class="apple-btn px-3.5 py-1.5 text-xs"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>設定貸款</button>
         </div>
 
         <div class="apple-card p-5 sm:p-6">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-4" style="border-bottom: 1px solid var(--border);">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--subtext);">剩餘未還總本金</div>
+              <div class="text-xs font-medium mb-1" style="color: var(--subtext);">剩餘未還總本金</div>
               <div id="loanTotalRemaining" class="text-xl sm:text-2xl font-bold tabular-nums">••••••••</div>
               <div id="loanProgressText" class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">還款進度 0.0%</div>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--subtext);">每月總應繳金額</div>
+              <div class="text-xs font-medium mb-1" style="color: var(--subtext);">每月總應繳金額</div>
               <div id="loanMonthlyTotal" class="text-xl sm:text-2xl font-bold tabular-nums">••••••••</div>
               <div id="loanTotalOriginal" class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">總核貸 ••••••••</div>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--subtext);">加權平均年利率</div>
+              <div class="text-xs font-medium mb-1" style="color: var(--subtext);">加權平均年利率</div>
               <div id="loanWeightedApr" class="text-xl sm:text-2xl font-bold tabular-nums" style="color: var(--orange);">0.00%</div>
               <div class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">依剩餘本金加權</div>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--subtext);">下次繳款提醒</div>
+              <div class="text-xs font-medium mb-1" style="color: var(--subtext);">下次繳款提醒</div>
               <div id="loanNextDueText" class="text-sm sm:text-base font-bold leading-snug">--</div>
               <div id="loanDueBadge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--bg-subtle); color: var(--subtext);">--</div>
             </div>
@@ -472,7 +519,7 @@
       <!-- 4. CHARTS: Performance History & Current Asset Allocation -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Performance History -->
-        <div class="apple-card p-5 lg:col-span-7">
+        <div class="apple-card p-5 sm:p-6 min-w-0 lg:col-span-7">
           <button id="btnTogglePerf" type="button" class="w-full flex items-center justify-between cursor-pointer text-left">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--blue-bg); color: var(--blue);">
@@ -507,12 +554,12 @@
               <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background-color: var(--blue);"></span> 真實每日快照</span>
               <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color: var(--orange);"></span> 歷史股價回推（非真實淨值）</span>
             </div>
-            <div id="perfChartContainer" class="w-full h-[270px] flex items-center justify-center text-xs" style="color: var(--subtext);">載入歷史走勢中…</div>
+            <div id="perfChartContainer" class="w-full min-w-0 h-[270px] text-xs" style="color: var(--subtext);"><div class="h-full flex items-center justify-center">載入歷史走勢中…</div></div>
           </div>
         </div>
 
         <!-- Asset Allocation -->
-        <div class="apple-card p-5 lg:col-span-5">
+        <div class="apple-card p-5 sm:p-6 min-w-0 lg:col-span-5">
           <button id="btnToggleAlloc" type="button" class="w-full flex items-center justify-between cursor-pointer text-left">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: rgba(94,92,230,0.14); color: var(--purple);">
@@ -532,6 +579,7 @@
               <button type="button" class="seg-btn" data-view="asset">單一標的</button>
             </div>
             <div id="allocChartContainer" class="w-full h-[280px]"></div>
+            <ul id="allocLegend" class="hidden grid grid-cols-2 gap-x-5 text-xs"></ul>
           </div>
         </div>
       </section>
@@ -543,7 +591,7 @@
           <button id="btnClearChat" type="button" class="apple-btn px-3 py-1 text-xs">清除對話</button>
         </div>
 
-        <div class="apple-card p-5 space-y-4">
+        <div class="apple-card p-5 sm:p-6 space-y-4">
           <div id="chatMessages" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
             <div class="text-center py-6 text-xs" style="color: var(--subtext);">
               點擊下方快捷指令或輸入問題，召喚您的專屬量化投資經理人（自動整合目前持股與貸款還款數據）。
@@ -552,10 +600,10 @@
 
           <!-- Quick Action Prompts -->
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請執行完整的四步驟深度分析，並一併評估我的每月貸款還款與加權利率對投資現金流的影響。">✨ 一鍵深度分析資產配置</button>
-            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請幫我試算目前 00631L 與美股的實際權重比例，計算如何調整回 50/50 目標配置的具體金額與股數。">⚖️ 50/50 再平衡試算</button>
-            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="若 00631L 從波段高點回檔超過 28%，請依據我的流動現金與 BRK.B 部位，規劃具體的分批抄底資金調度計畫。">📉 00631L 抄底壓力測試</button>
-            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請根據我目前的兩筆銀行貸款餘額、加權年利率與每月應繳金額，分析應該優先提前還清高利率貸款，還是持續保留資金追求 4 年翻倍目標？">🏦 貸款現金流評估</button>
+            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請執行完整的四步驟深度分析，並一併評估我的每月貸款還款與加權利率對投資現金流的影響。"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg>一鍵深度分析資產配置</button>
+            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請幫我試算目前 00631L 與美股的實際權重比例，計算如何調整回 50/50 目標配置的具體金額與股數。"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>50/50 再平衡試算</button>
+            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="若 00631L 從波段高點回檔超過 28%，請依據我的流動現金與 BRK.B 部位，規劃具體的分批抄底資金調度計畫。"><svg class="ico" aria-hidden="true"><use href="#i-trend-down"/></svg>00631L 抄底壓力測試</button>
+            <button type="button" class="ai-quick-btn apple-btn px-3.5 py-1.5 text-xs" data-prompt="請根據我目前的兩筆銀行貸款餘額、加權年利率與每月應繳金額，分析應該優先提前還清高利率貸款，還是持續保留資金追求 4 年翻倍目標？"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg>貸款現金流評估</button>
           </div>
 
           <!-- Chat Input Form -->
@@ -648,7 +696,7 @@
       <!-- 3-Tab Switcher -->
       <div id="editModalTabs" class="seg-group w-full mb-4">
         <button type="button" class="seg-btn active flex-1" data-tab="adjust">調整部位</button>
-        <button type="button" class="seg-btn flex-1" data-tab="simulate">🧮 加碼試算</button>
+        <button type="button" class="seg-btn flex-1" data-tab="simulate">加碼試算</button>
         <button type="button" class="seg-btn flex-1" data-tab="add">＋ 新增資產</button>
       </div>
 
@@ -718,50 +766,76 @@
   <div id="loanModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
     <div class="apple-card modal-panel w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold tracking-tight">⚙️ 貸款參數設定</h3>
+        <h3 class="text-lg font-bold tracking-tight">貸款參數設定</h3>
         <button type="button" class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
       </div>
       <div id="loanEditList" class="space-y-4"></div>
       <div class="flex gap-2 mt-5">
         <button id="btnAddLoanItem" type="button" class="apple-btn flex-1 py-2.5 text-xs">＋ 新增一筆貸款</button>
-        <button id="btnSaveLoans" type="button" class="apple-btn-primary flex-1 py-2.5 text-xs">💾 儲存並同步雲端</button>
+        <button id="btnSaveLoans" type="button" class="apple-btn-primary flex-1 py-2.5 text-xs"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存並同步雲端</button>
       </div>
     </div>
   </div>
 
   <!-- 4. Settings & JSON Backup Modal -->
   <div id="settingsModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="apple-card modal-panel w-full max-w-md p-6 max-h-[90vh] overflow-y-auto space-y-5">
+    <div class="apple-card modal-panel settings-panel w-full max-w-md p-5 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold tracking-tight">⚙️ 設定與備份</h3>
+        <h3 class="text-lg font-bold tracking-tight">設定與備份</h3>
         <button type="button" class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
       </div>
 
+      <!-- 一般：外觀與雲端同步狀態 -->
+      <div>
+        <div class="set-title">一般</div>
+        <div class="set-group">
+          <div class="set-row">
+            <span>外觀</span>
+            <div class="seg-group">
+              <button id="btnThemeLight" type="button" class="seg-btn">淺色</button>
+              <button id="btnThemeDark" type="button" class="seg-btn">深色</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <span>雲端同步</span>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap" style="color: var(--subtext);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--orange);"></span>
+              <span>連線中</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
       <!-- API Keys -->
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">Gemini API Key (AI 量化顧問)</label>
-          <input id="inputGeminiKey" type="password" placeholder="AIzaSy..." class="apple-input w-full px-3.5 py-2.5 text-sm font-mono" />
+      <div>
+        <div class="set-title">API 金鑰</div>
+        <div class="set-group">
+          <label class="set-field">
+            <span>Gemini API Key (AI 量化顧問)</span>
+            <input id="inputGeminiKey" type="password" placeholder="AIzaSy..." class="set-input font-mono" />
+          </label>
+          <label class="set-field">
+            <span>Finnhub API Key (美股免代理直連報價與搜尋)</span>
+            <input id="inputFinnhubKey" type="password" placeholder="輸入免費 Finnhub Token…" class="set-input font-mono" />
+          </label>
+          <button id="btnSaveKeys" type="button" class="set-row set-action">儲存金鑰並同步雲端</button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">Finnhub API Key (美股免代理直連報價與搜尋)</label>
-          <input id="inputFinnhubKey" type="password" placeholder="輸入免費 Finnhub Token…" class="apple-input w-full px-3.5 py-2.5 text-sm font-mono" />
-        </div>
-        <button id="btnSaveKeys" type="button" class="apple-btn-primary w-full py-2.5 text-xs">儲存金鑰並同步雲端</button>
       </div>
 
       <!-- JSON Backup & Restore -->
-      <div class="pt-4 space-y-3" style="border-top: 1px solid var(--border);">
-        <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--subtext);">資產資料備份與還原 (JSON)</div>
-        <div class="flex gap-2">
-          <button id="btnExportJson" type="button" class="apple-btn flex-1 py-2 text-xs">📤 匯出 JSON</button>
-          <label class="apple-btn flex-1 py-2 text-xs text-center">
-            📁 選擇 JSON 檔
+      <div>
+        <div class="set-title">資產資料備份與還原 (JSON)</div>
+        <div class="set-group">
+          <button id="btnExportJson" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>匯出 JSON</span></button>
+          <label class="set-row set-link">
+            <svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>選擇 JSON 檔</span>
             <input id="inputJsonFile" type="file" accept=".json" class="hidden" />
           </label>
+          <div class="set-field">
+            <textarea id="inputJsonText" rows="4" placeholder="或直接貼上 assets.json 內容…" class="set-input font-mono"></textarea>
+          </div>
+          <button id="btnImportJson" type="button" class="set-row set-action"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span>匯入並同步至 Firebase</span></button>
         </div>
-        <textarea id="inputJsonText" rows="4" placeholder="或直接貼上 assets.json 內容…" class="apple-input w-full p-3 text-xs font-mono"></textarea>
-        <button id="btnImportJson" type="button" class="apple-btn w-full py-2.5 text-xs" style="color: var(--blue);">📥 匯入並同步至 Firebase</button>
       </div>
     </div>
   </div>
@@ -1535,7 +1609,7 @@
               <td class="py-3.5 px-2 text-right text-sm font-bold tabular-nums">${on ? fmtTWD(a.totalValueTWD) : "••••••••"}</td>
               <td class="py-3.5 pl-2 text-right">
                 <button type="button" class="edit-asset-btn w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer hover:opacity-80" data-sym="${a.symbol}" data-cat="${catKey}" style="background-color: var(--bg-subtle); color: var(--text);" title="調整或新增資產">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                  <svg class="w-4 h-4" style="transform: rotate(90deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 </button>
               </td>
             </tr>`;
@@ -1572,14 +1646,14 @@
                   </div>
                 </div>
                 <button type="button" class="edit-asset-btn w-9 h-9 rounded-full shrink-0 inline-flex items-center justify-center cursor-pointer" data-sym="${a.symbol}" data-cat="${catKey}" style="background-color: var(--bg-subtle); color: var(--text);" title="調整或新增資產">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                  <svg class="w-4 h-4" style="transform: rotate(90deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 </button>
               </div>
             </div>`;
         }).join("");
 
         html += `
-          <div class="apple-card p-5">
+          <div class="apple-card p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -1648,8 +1722,8 @@
         dueText.textContent = `${s.nextDue.dateStr} 前繳款`;
         if (s.nextDue.daysUntilDue <= 3) {
           dueBadge.textContent = s.nextDue.daysUntilDue === 0
-            ? `⚠️ 今日到期 (${s.nextDue.bank})`
-            : `⚠️ 剩 ${s.nextDue.daysUntilDue} 天 (${s.nextDue.bank})`;
+            ? `今日到期 (${s.nextDue.bank})`
+            : `剩 ${s.nextDue.daysUntilDue} 天 (${s.nextDue.bank})`;
           dueBadge.style.backgroundColor = "var(--red-bg)";
           dueBadge.style.color = "var(--red)";
         } else {
@@ -1805,11 +1879,12 @@
 
     async function renderPerfChart() {
       const box = document.getElementById("perfChartContainer");
-      box.innerHTML = `<div class="text-xs" style="color: var(--subtext);">載入歷史走勢中…</div>`;
+      Plotly.purge(box);
+      box.innerHTML = `<div class="h-full flex items-center justify-center text-xs" style="color: var(--subtext);">載入歷史走勢中…</div>`;
 
       const rows = await fetchHistoricalSeries(state.perfPeriod);
       if (!rows.length) {
-        box.innerHTML = `<div class="text-xs" style="color: var(--subtext);">暫無歷史數據</div>`;
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-xs" style="color: var(--subtext);">暫無歷史數據</div>`;
         return;
       }
 
@@ -1891,13 +1966,17 @@
       }, { displayModeBar: false, responsive: true });
     }
 
+    const ALLOC_PALETTE = ["#0A84FF", "#5E5CE6", "#FF9F0A", "#30D158", "#FF375F", "#64D2FF", "#BF5AF2", "#FFD60A", "#AC8E68", "#66D4CF", "#FF6961", "#8E8E93"];
+
     function renderAllocChart() {
       const box = document.getElementById("allocChartContainer");
+      const legend = document.getElementById("allocLegend");
       const isDark = state.theme === "dark";
       const txtColor = isDark ? "#F5F5F7" : "#1D1D1F";
+      const isAssetView = state.allocView !== "category";
 
       let labels = [], values = [], colors = [];
-      if (state.allocView === "category") {
+      if (!isAssetView) {
         ["tw_stock", "us_stock", "crypto", "cash"].forEach(c => {
           const v = state.portfolio.filter(a => a.category === c).reduce((s, x) => s + x.totalValueTWD, 0);
           if (v > 0) { labels.push(CATEGORY_SHORT[c]); values.push(v); colors.push(getCatColor(c)); }
@@ -1909,31 +1988,62 @@
           map[s] = (map[s] || 0) + a.totalValueTWD;
         });
         Object.entries(map).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
-          if (v > 0) { labels.push(k); values.push(v); }
+          if (v > 0) { colors.push(ALLOC_PALETTE[labels.length % ALLOC_PALETTE.length]); labels.push(k); values.push(v); }
         });
       }
 
-      if (!values.length) {
-        box.innerHTML = `<div class="h-full flex items-center justify-center text-xs" style="color: var(--subtext);">尚無資產配置</div>`;
-        return;
+      Plotly.purge(box);
+      box.innerHTML = "";
+      legend.innerHTML = "";
+      legend.classList.add("hidden");
+      const height = isAssetView ? 240 : 280;
+      box.style.height = `${height}px`;
+
+      const showMessage = (msg) => {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-xs" style="color: var(--subtext);">${msg}</div>`;
+      };
+      if (!values.length) return showMessage("尚無資產配置");
+
+      // 單一標的：圓環下方列出代號與百分比
+      if (isAssetView) {
+        const total = values.reduce((s, v) => s + v, 0);
+        labels.forEach((label, i) => {
+          const li = document.createElement("li");
+          li.className = "flex items-center gap-2 min-w-0 py-1.5";
+          li.style.borderBottom = "1px solid var(--border)";
+          li.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${colors[i]};"></span><span class="truncate font-medium" style="color: var(--text);"></span><span class="ml-auto tabular-nums" style="color: var(--subtext);">${(values[i] / total * 100).toFixed(1)}%</span>`;
+          li.children[1].textContent = label;
+          legend.appendChild(li);
+        });
+        legend.classList.remove("hidden");
       }
 
-      Plotly.newPlot(box, [{
-        type: "pie",
-        labels,
-        values,
-        hole: 0.58,
-        marker: colors.length ? { colors } : undefined,
-        textinfo: "label+percent",
-        textposition: "outside",
-        textfont: { color: txtColor, size: 11 },
-        hovertemplate: state.numsVisible ? "<b>%{label}</b><br>NT$ %{value:,.0f}<br>%{percent}<extra></extra>" : "<b>%{label}</b><br>%{percent}<extra></extra>"
-      }], {
-        margin: { l: 35, r: 35, t: 25, b: 25 },
-        height: 280,
-        paper_bgcolor: "rgba(0,0,0,0)",
-        showlegend: false
-      }, { displayModeBar: false, responsive: true });
+      const onError = (err) => {
+        console.error("Allocation chart error:", err);
+        showMessage("圓餅圖繪製失敗，請查看 Console");
+      };
+      try {
+        Plotly.newPlot(box, [{
+          type: "pie",
+          labels,
+          values,
+          hole: 0.58,
+          marker: { colors },
+          sort: false,
+          direction: "clockwise",
+          textinfo: isAssetView ? "none" : "label+percent",
+          textposition: "outside",
+          textfont: { color: txtColor, size: 11 },
+          hovertemplate: state.numsVisible ? "<b>%{label}</b><br>NT$ %{value:,.0f}<br>%{percent}<extra></extra>" : "<b>%{label}</b><br>%{percent}<extra></extra>"
+        }], {
+          margin: isAssetView ? { l: 10, r: 10, t: 10, b: 10 } : { l: 35, r: 35, t: 25, b: 25 },
+          height,
+          paper_bgcolor: "rgba(0,0,0,0)",
+          showlegend: false
+        }, { displayModeBar: false, responsive: true }).catch(onError);
+      } catch (err) {
+        onError(err);
+      }
     }
 
     // ── 10. EDIT MODAL + WHAT-IF SIMULATOR + QUICK ADD ASSET ──────
@@ -1984,8 +2094,8 @@
             </div>
           </div>
           <div class="flex gap-2 pt-1">
-            <button type="button" class="save-edit-btn apple-btn-primary flex-1 py-2 text-xs" data-id="${u.id}">💾 儲存修改</button>
-            ${catKey !== "cash" ? `<button type="button" class="del-edit-btn apple-btn px-4 py-2 text-xs" style="color: var(--red);" data-id="${u.id}">🗑️ 刪除</button>` : ""}
+            <button type="button" class="save-edit-btn apple-btn-primary flex-1 py-2 text-xs" data-id="${u.id}"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存修改</button>
+            ${catKey !== "cash" ? `<button type="button" class="del-edit-btn apple-btn px-4 py-2 text-xs" style="color: var(--red);" data-id="${u.id}"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>刪除</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -2047,7 +2157,7 @@
             <div id="simPreviewBox" class="p-4 rounded-2xl space-y-1.5 text-xs tabular-nums" style="background-color: var(--bg-subtle); border: 1px solid var(--border);">
               <div style="color: var(--subtext);">請輸入加碼股數以試算攤平後成本與新佔比</div>
             </div>
-            <button id="btnApplySim" type="button" class="apple-btn-primary w-full py-2.5 text-xs">✅ 確認買入並更新庫存</button>
+            <button id="btnApplySim" type="button" class="apple-btn-primary w-full py-2.5 text-xs"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>確認買入並更新庫存</button>
           </div>
         `;
 
@@ -2488,7 +2598,7 @@
 
     async function sendAiMessage(userMsg) {
       if (!state.geminiApiKey) {
-        showToast("請先至「⚙️ 設定與備份」輸入 Gemini API Key");
+        showToast("請先至「設定與備份」輸入 Gemini API Key");
         document.getElementById("settingsModal").classList.remove("hidden");
         return;
       }
@@ -2546,7 +2656,8 @@
     function setCloudBadge(status, label) {
       const el = document.getElementById("cloudStatusBadge");
       if (!el) return;
-      el.classList.remove("hidden");
+      document.getElementById("syncErrorDot").classList.toggle("hidden", status !== "err");
+      document.getElementById("btnSettings").title = status === "err" ? `設定與備份（${label}）` : "設定與備份";
       const dotColor = status === "ok" ? "var(--green)" : (status === "err" ? "var(--red)" : "var(--orange)");
       el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${dotColor};"></span><span>${label}</span>`;
     }
@@ -2615,9 +2726,8 @@
       document.documentElement.setAttribute("data-theme", state.theme);
       localStorage.setItem("tony_theme", state.theme);
       document.getElementById("metaThemeColor").setAttribute("content", state.theme === "dark" ? "#000000" : "#F5F5F7");
-      document.getElementById("themeIcon").innerHTML = state.theme === "dark"
-        ? `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>`
-        : `<path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>`;
+      document.getElementById("btnThemeLight").classList.toggle("active", state.theme === "light");
+      document.getElementById("btnThemeDark").classList.toggle("active", state.theme === "dark");
       renderAll();
     }
 
@@ -2638,11 +2748,11 @@
       if (mode === "portrait") {
         document.body.classList.add("preview-mobile-portrait");
         bar.classList.remove("hidden");
-        lbl.textContent = "📱 iPhone 直向預覽 (393px)";
+        lbl.textContent = "iPhone 直向預覽 (393px)";
       } else if (mode === "landscape") {
         document.body.classList.add("preview-mobile-landscape");
         bar.classList.remove("hidden");
-        lbl.textContent = "📱 iPhone 橫向預覽 (852px)";
+        lbl.textContent = "iPhone 橫向預覽 (852px)";
       } else {
         bar.classList.add("hidden");
       }
@@ -2654,7 +2764,8 @@
 
     // ── 16. EVENT LISTENERS ───────────────────────────────────────
     document.getElementById("btnRefresh").addEventListener("click", () => refreshMarketData(true));
-    document.getElementById("btnTheme").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); });
+    document.getElementById("btnThemeLight").addEventListener("click", () => { state.theme = "light"; applyTheme(); });
+    document.getElementById("btnThemeDark").addEventListener("click", () => { state.theme = "dark"; applyTheme(); });
     document.getElementById("btnPrivacy").addEventListener("click", () => { state.numsVisible = !state.numsVisible; applyPrivacyUI(); });
     document.getElementById("btnToggleDeductLoan").addEventListener("click", () => { state.deductLoanMode = !state.deductLoanMode; renderHero(); });
 
