@@ -183,6 +183,14 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
+    /* Full-width balanced segmented filter on mobile portrait */
+    @media (max-width: 639px) {
+      #ledgerCategoryFilter { display: flex; width: 100%; }
+      #ledgerCategoryFilter .seg-btn { flex: 1 1 auto; text-align: center; padding: 6px 6px; }
+    }
+    body.preview-mobile-portrait #ledgerCategoryFilter { display: flex; width: 100%; }
+    body.preview-mobile-portrait #ledgerCategoryFilter .seg-btn { flex: 1 1 auto; text-align: center; padding: 6px 6px; }
+
     .pill-green { background-color: var(--green-bg); color: var(--green); }
     .pill-red { background-color: var(--red-bg); color: var(--red); }
     .pill-blue { background-color: var(--blue-bg); color: var(--blue); }
@@ -467,21 +475,24 @@
         <div id="ledgerContainer" class="space-y-4"></div>
       </section>
 
-      <!-- 3. LOAN REPAYMENT DASHBOARD (Between Holdings Ledger & Charts) -->
+      <!-- 3. LOAN (Between Holdings Ledger & Charts) -->
       <section class="space-y-4">
         <div class="flex items-center justify-between gap-3">
-          <h2 class="text-xl font-bold tracking-tight">Loan Repayment Dashboard</h2>
-          <button id="btnOpenLoanModal" type="button" class="apple-btn px-3.5 py-1.5 text-xs"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>設定貸款</button>
+          <h2 class="text-xl font-bold tracking-tight">Loan</h2>
         </div>
 
-        <div class="apple-card p-5 sm:p-6">
+        <div class="apple-card relative p-5 sm:p-6">
+          <button id="btnOpenLoanModal" type="button" class="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 rounded-full inline-flex items-center justify-center cursor-pointer hover:opacity-80" style="background-color: var(--bg-subtle); color: var(--text);" title="設定貸款" aria-label="設定貸款">
+            <svg class="w-4 h-4" style="transform: rotate(90deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-4" style="border-bottom: 1px solid var(--border);">
             <div>
               <div class="text-xs font-medium mb-1" style="color: var(--subtext);">剩餘未還總本金</div>
               <div id="loanTotalRemaining" class="text-xl sm:text-2xl font-bold tabular-nums">••••••••</div>
               <div id="loanProgressText" class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">還款進度 0.0%</div>
             </div>
-            <div>
+            <div class="pr-10 lg:pr-0">
               <div class="text-xs font-medium mb-1" style="color: var(--subtext);">每月總應繳金額</div>
               <div id="loanMonthlyTotal" class="text-xl sm:text-2xl font-bold tabular-nums">••••••••</div>
               <div id="loanTotalOriginal" class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">總核貸 ••••••••</div>
@@ -491,7 +502,7 @@
               <div id="loanWeightedApr" class="text-xl sm:text-2xl font-bold tabular-nums" style="color: var(--orange);">0.00%</div>
               <div class="text-[11px] mt-1 font-medium" style="color: var(--subtext);">依剩餘本金加權</div>
             </div>
-            <div>
+            <div class="lg:pr-10">
               <div class="text-xs font-medium mb-1" style="color: var(--subtext);">下次繳款提醒</div>
               <div id="loanNextDueText" class="text-sm sm:text-base font-bold leading-snug">--</div>
               <div id="loanDueBadge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--bg-subtle); color: var(--subtext);">--</div>
@@ -578,7 +589,7 @@
               <button type="button" class="seg-btn active" data-view="category">資產類別</button>
               <button type="button" class="seg-btn" data-view="asset">單一標的</button>
             </div>
-            <div id="allocChartContainer" class="w-full h-[280px]"></div>
+            <div id="allocChartContainer" class="w-full h-[290px]"></div>
             <ul id="allocLegend" class="hidden grid grid-cols-2 gap-x-5 text-xs"></ul>
           </div>
         </div>
@@ -1055,25 +1066,32 @@
       return { twOpen, twTimeStr, usOpen, usTimeStr };
     }
 
-    // ── 5. MULTI-PROXY RACE ENGINE (Anti-Cache & Mobile Fast) ─────
-    async function fetchViaCorsProxyRace(targetUrl, timeoutMs = 6000) {
+    // ── 5. VALIDATED MULTI-PROXY RACE ENGINE ──────────────────────
+    async function fetchViaCorsProxyRace(targetUrl, timeoutMs = 6500, validator = null) {
       const sep = targetUrl.includes("?") ? "&" : "?";
       const busted = `${targetUrl}${sep}_cb=${Date.now()}`;
-      const proxies = [
-        `https://corsproxy.io/?${encodeURIComponent(busted)}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(busted)}`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(busted)}`
+      const routes = [
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(busted)}`, wrapped: false },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(busted)}`, wrapped: false },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(busted)}`, wrapped: true },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(busted)}`, wrapped: false }
       ];
 
-      const attempts = proxies.map(async (proxyUrl) => {
+      const attempts = routes.map(async ({ url, wrapped }) => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const res = await fetch(proxyUrl, { cache: "no-store", signal: controller.signal });
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
           clearTimeout(timer);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
-          return JSON.parse(text);
+          let data = JSON.parse(text);
+          if (wrapped) {
+            if (!data || typeof data.contents !== "string") throw new Error("Empty wrapper");
+            data = JSON.parse(data.contents);
+          }
+          if (validator && !validator(data)) throw new Error("Invalid payload");
+          return data;
         } catch (err) {
           clearTimeout(timer);
           throw err;
@@ -1093,7 +1111,11 @@
         }
       } catch (_) {}
       try {
-        const data = await fetchViaCorsProxyRace("https://query1.finance.yahoo.com/v8/finance/chart/USDTWD=X?range=5d&interval=1d", 5000);
+        const data = await fetchViaCorsProxyRace(
+          "https://query1.finance.yahoo.com/v8/finance/chart/USDTWD=X?range=5d&interval=1d",
+          5000,
+          (d) => d?.chart?.result?.[0]?.meta?.regularMarketPrice > 20
+        );
         const p = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
         if (p > 20) return Number(p);
       } catch (_) {}
@@ -1123,43 +1145,93 @@
     async function fetchYahooQuote(sym, isOpen) {
       const range = isOpen ? "1d" : "5d";
       const interval = isOpen ? "1m" : "1d";
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=${interval}`;
-      const data = await fetchViaCorsProxyRace(url, 6000);
+      const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
+      const isValidChart = (d) => {
+        const r = d?.chart?.result?.[0];
+        if (!r) return false;
+        const m = r.meta || {};
+        const closes = (r.indicators?.quote?.[0]?.close || []).filter(v => v != null && !isNaN(v) && v > 0);
+        return (Number(m.regularMarketPrice) > 0) || closes.length > 0;
+      };
+
+      const data = await Promise.any(hosts.map(host => {
+        const url = `https://${host}/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=${interval}&includePrePost=false`;
+        return fetchViaCorsProxyRace(url, 6500, isValidChart);
+      }));
+
       const result = data?.chart?.result?.[0];
-      if (!result) throw new Error("No Yahoo result");
       const meta = result.meta || {};
-      const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v != null && !isNaN(v));
-      const price = Number(meta.regularMarketPrice || closes[closes.length - 1]);
-      let prev = Number(meta.previousClose || meta.chartPreviousClose || 0);
-      if (!isOpen && closes.length >= 2) {
-        prev = Number(closes[closes.length - 2]);
+      const validCloses = (result.indicators?.quote?.[0]?.close || []).filter(v => v != null && !isNaN(v) && v > 0);
+      const lastBarClose = validCloses.length ? Number(validCloses[validCloses.length - 1]) : 0;
+      const metaPrice = Number(meta.regularMarketPrice || 0);
+      const price = metaPrice > 0 ? metaPrice : lastBarClose;
+
+      let prev = 0;
+      if (isOpen) {
+        prev = Number(meta.chartPreviousClose || meta.previousClose || 0);
+      } else {
+        prev = Number(meta.previousClose || 0);
+        if (!prev && validCloses.length >= 2) {
+          prev = Number(validCloses[validCloses.length - 2]);
+        }
+        if (!prev) prev = Number(meta.chartPreviousClose || 0);
       }
       if (!prev) prev = price;
+
       if (price > 0) return { price, prev_close: prev, source: "Yahoo" };
       throw new Error("Invalid Yahoo price");
     }
 
-    async function fetchTwseMisBatch(twSymbols) {
+    async function fetchYahooTwLiveQuote(sym) {
+      const url = `https://tw.stock.yahoo.com/_td-stock/api/resource/StockServices.stockList;symbols=${encodeURIComponent(sym)}`;
+      const data = await fetchViaCorsProxyRace(url, 6000, (d) => {
+        const item = Array.isArray(d) ? d[0] : (d?.list?.[0] || d?.data?.[0]);
+        const p = Number(item?.price?.raw ?? item?.price ?? item?.regularMarketPrice?.raw ?? item?.regularMarketPrice);
+        return p > 0;
+      });
+      const item = Array.isArray(data) ? data[0] : (data?.list?.[0] || data?.data?.[0]);
+      const price = Number(item?.price?.raw ?? item?.price ?? item?.regularMarketPrice?.raw ?? item?.regularMarketPrice);
+      const prev = Number(
+        item?.regularMarketPreviousClose?.raw ??
+        item?.regularMarketPreviousClose ??
+        item?.prevClose?.raw ??
+        item?.prevClose ??
+        (price - Number(item?.change?.raw ?? item?.change ?? 0))
+      ) || price;
+      if (price > 0) return { price, prev_close: prev, source: "YahooTW" };
+      throw new Error("Invalid YahooTW price");
+    }
+
+    async function fetchTwseMisBatch(twSymbols, requireTodayLive = false) {
       const results = {};
       if (!twSymbols.length) return results;
+      const twTodayCompact = getTaiwanTodayStr().replace(/-/g, "");
       const exCh = twSymbols.map(s => {
         const isOtc = s.endsWith(".TWO");
         const code = s.replace(/\.(TW|TWO)$/i, "");
         return `${isOtc ? "otc" : "tse"}_${code}.tw`;
       }).join("|");
       try {
-        const data = await fetchViaCorsProxyRace(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(exCh)}&json=1&delay=0`, 5000);
+        const data = await fetchViaCorsProxyRace(
+          `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(exCh)}&json=1&delay=0`,
+          6000,
+          (d) => Array.isArray(d?.msgArray) && d.msgArray.length > 0
+        );
         const arr = data?.msgArray || [];
         arr.forEach(item => {
           const code = item.c;
           const matchSym = twSymbols.find(s => s.replace(/\.(TW|TWO)$/i, "") === code);
           if (!matchSym) return;
+          if (requireTodayLive && item.d && item.d !== twTodayCompact) return;
           const z = parseFloat(item.z);
           const y = parseFloat(item.y);
-          const bestBid = parseFloat((item.b || "").split("_")[0]);
-          const bestAsk = parseFloat((item.a || "").split("_")[0]);
-          const price = !isNaN(z) && z > 0 ? z : (!isNaN(bestBid) && bestBid > 0 ? bestBid : (!isNaN(bestAsk) && bestAsk > 0 ? bestAsk : y));
-          if (price > 0) results[matchSym] = { price, prev_close: !isNaN(y) && y > 0 ? y : price, source: "TWSE" };
+          const bids = (item.b || "").split("_").map(parseFloat).filter(v => !isNaN(v) && v > 0);
+          const asks = (item.a || "").split("_").map(parseFloat).filter(v => !isNaN(v) && v > 0);
+          // 絕不拿昨收 y 充當盤中即時價，必須有真實成交價 z 或最新揭示買賣價
+          const livePrice = (!isNaN(z) && z > 0) ? z : (bids.length ? bids[0] : (asks.length ? asks[0] : 0));
+          if (livePrice > 0) {
+            results[matchSym] = { price: livePrice, prev_close: (!isNaN(y) && y > 0) ? y : livePrice, source: "TWSE" };
+          }
         });
       } catch (_) {}
       return results;
@@ -1214,28 +1286,51 @@
           }
         }));
 
-        // 2b. TW Stocks (Live TWSE MIS + Yahoo 1m when open; Yahoo + FinMind fallback when closed)
+        // 2b. TW Stocks (Live multi-source race when open; Yahoo/TWSE/FinMind waterfall when closed)
         const twPromise = (async () => {
-          let misMap = {};
-          if (mkt.twOpen && twSyms.length) {
-            misMap = await fetchTwseMisBatch(twSyms);
-          }
-          await Promise.allSettled(twSyms.map(async (sym) => {
-            if (misMap[sym]) {
-              state.quotes[sym] = misMap[sym];
-              successCount++;
-              return;
-            }
-            try {
-              state.quotes[sym] = await fetchYahooQuote(sym, mkt.twOpen);
-              successCount++;
-            } catch (_) {
+          if (!twSyms.length) return;
+          if (mkt.twOpen) {
+            const misPromise = fetchTwseMisBatch(twSyms, true);
+            await Promise.allSettled(twSyms.map(async (sym) => {
+              try {
+                // 同時競速 Yahoo 台灣即時、Yahoo Chart 1m、證交所即時行情
+                const liveQuote = await Promise.any([
+                  fetchYahooTwLiveQuote(sym),
+                  fetchYahooQuote(sym, true),
+                  misPromise.then(m => { if (m[sym]) return m[sym]; throw new Error("No TWSE MIS"); })
+                ]);
+                state.quotes[sym] = liveQuote;
+                successCount++;
+                return;
+              } catch (_) {}
               try {
                 state.quotes[sym] = await fetchFinMindQuote(sym);
                 successCount++;
-              } catch (__) {}
-            }
-          }));
+              } catch (_) {}
+            }));
+          } else {
+            const misPromise = fetchTwseMisBatch(twSyms, false);
+            await Promise.allSettled(twSyms.map(async (sym) => {
+              try {
+                state.quotes[sym] = await Promise.any([
+                  fetchYahooQuote(sym, false),
+                  fetchYahooTwLiveQuote(sym)
+                ]);
+                successCount++;
+                return;
+              } catch (_) {}
+              const misMap = await misPromise;
+              if (misMap[sym]) {
+                state.quotes[sym] = misMap[sym];
+                successCount++;
+                return;
+              }
+              try {
+                state.quotes[sym] = await fetchFinMindQuote(sym);
+                successCount++;
+              } catch (_) {}
+            }));
+          }
         })();
 
         // 2c. US Stocks (Direct Finnhub if key set, else batched Yahoo)
@@ -1832,7 +1927,11 @@
           } catch (_) {}
         }
         try {
-          const data = await fetchViaCorsProxyRace(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yRange}&interval=1d`, 6000);
+          const data = await fetchViaCorsProxyRace(
+            `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yRange}&interval=1d`,
+            6000,
+            (d) => Array.isArray(d?.chart?.result?.[0]?.timestamp)
+          );
           const r = data?.chart?.result?.[0];
           const ts = r?.timestamp || [];
           const closes = r?.indicators?.quote?.[0]?.close || [];
@@ -1973,6 +2072,7 @@
       const legend = document.getElementById("allocLegend");
       const isDark = state.theme === "dark";
       const txtColor = isDark ? "#F5F5F7" : "#1D1D1F";
+      const subColor = isDark ? "#98989D" : "#6E6E73";
       const isAssetView = state.allocView !== "category";
 
       let labels = [], values = [], colors = [];
@@ -1996,7 +2096,7 @@
       box.innerHTML = "";
       legend.innerHTML = "";
       legend.classList.add("hidden");
-      const height = isAssetView ? 240 : 280;
+      const height = isAssetView ? 250 : 290;
       box.style.height = `${height}px`;
 
       const showMessage = (msg) => {
@@ -2004,9 +2104,10 @@
       };
       if (!values.length) return showMessage("尚無資產配置");
 
+      const total = values.reduce((s, v) => s + v, 0);
+
       // 單一標的：圓環下方列出代號與百分比
       if (isAssetView) {
-        const total = values.reduce((s, v) => s + v, 0);
         labels.forEach((label, i) => {
           const li = document.createElement("li");
           li.className = "flex items-center gap-2 min-w-0 py-1.5";
@@ -2018,28 +2119,49 @@
         legend.classList.remove("hidden");
       }
 
+      // 單一標的圓心顯示目前總資產（連動隱私模式）
+      const centerValStr = state.numsVisible ? fmtTWD(total) : "••••••••";
+      const centerValSize = centerValStr.length > 12 ? 12 : 14;
+      const annotations = isAssetView ? [{
+        x: 0.5,
+        y: 0.5,
+        xref: "paper",
+        yref: "paper",
+        xanchor: "center",
+        yanchor: "middle",
+        showarrow: false,
+        align: "center",
+        text: `<span style="font-size:11px;color:${subColor};">總資產</span><br><b style="font-size:${centerValSize}px;color:${txtColor};">${centerValStr}</b>`
+      }] : [];
+
       const onError = (err) => {
         console.error("Allocation chart error:", err);
         showMessage("圓餅圖繪製失敗，請查看 Console");
       };
       try {
-        Plotly.newPlot(box, [{
+        const trace = {
           type: "pie",
           labels,
           values,
-          hole: 0.58,
+          hole: isAssetView ? 0.64 : 0.58,
           marker: { colors },
           sort: false,
           direction: "clockwise",
+          rotation: isAssetView ? 0 : 90,
+          automargin: true,
           textinfo: isAssetView ? "none" : "label+percent",
-          textposition: "outside",
+          texttemplate: isAssetView ? undefined : "%{label}<br>%{percent}",
+          textposition: isAssetView ? "none" : "outside",
           textfont: { color: txtColor, size: 11 },
           hovertemplate: state.numsVisible ? "<b>%{label}</b><br>NT$ %{value:,.0f}<br>%{percent}<extra></extra>" : "<b>%{label}</b><br>%{percent}<extra></extra>"
-        }], {
-          margin: isAssetView ? { l: 10, r: 10, t: 10, b: 10 } : { l: 35, r: 35, t: 25, b: 25 },
+        };
+
+        Plotly.newPlot(box, [trace], {
+          margin: isAssetView ? { l: 10, r: 10, t: 10, b: 10 } : { l: 50, r: 50, t: 36, b: 36 },
           height,
           paper_bgcolor: "rgba(0,0,0,0)",
-          showlegend: false
+          showlegend: false,
+          annotations
         }, { displayModeBar: false, responsive: true }).catch(onError);
       } catch (err) {
         onError(err);
@@ -2272,7 +2394,7 @@
     async function probeYahooChartMeta(candidateSym, fallbackCat) {
       try {
         const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(candidateSym)}?range=1d&interval=1d`;
-        const data = await fetchViaCorsProxyRace(url, 4000);
+        const data = await fetchViaCorsProxyRace(url, 4000, (d) => d?.chart?.result?.[0]?.meta?.regularMarketPrice > 0);
         const meta = data?.chart?.result?.[0]?.meta;
         if (meta && meta.regularMarketPrice > 0) {
           let cat = fallbackCat;
@@ -2390,7 +2512,11 @@
       // 5. Yahoo Search proxy fallback
       tasks.push((async () => {
         try {
-          const data = await fetchViaCorsProxyRace(`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(kw)}&quotesCount=6&newsCount=0`, 4000);
+          const data = await fetchViaCorsProxyRace(
+            `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(kw)}&quotesCount=6&newsCount=0`,
+            4000,
+            (d) => Array.isArray(d?.quotes)
+          );
           const quotes = (data.quotes || []).filter(q => q.symbol && ["EQUITY", "ETF", "MUTUALFUND", "CRYPTOCURRENCY", "CURRENCY"].includes(q.quoteType));
           quotes.slice(0, 6).forEach(q => {
             const sym = q.symbol;
