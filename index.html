@@ -829,6 +829,10 @@
             <span>Finnhub API Key (美股免代理直連報價與搜尋)</span>
             <input id="inputFinnhubKey" type="password" placeholder="輸入免費 Finnhub Token…" class="set-input font-mono" />
           </label>
+          <label class="set-field">
+            <span>富果行情 API Key (台股即時報價)</span>
+            <input id="inputFugleKey" type="password" placeholder="貼上富果 API Key…" class="set-input font-mono" />
+          </label>
           <button id="btnSaveKeys" type="button" class="set-row set-action">儲存金鑰並同步雲端</button>
         </div>
       </div>
@@ -1000,6 +1004,7 @@
       quotes: JSON.parse(localStorage.getItem("tony_quotes") || "{}"),
       geminiApiKey: localStorage.getItem("tony_gemini_key") || "",
       finnhubApiKey: localStorage.getItem("tony_finnhub_key") || "",
+      fugleApiKey: localStorage.getItem("tony_fugle_key") || "",
       portfolio: [],
       totals: { netWorth: 0, dayChange: 0, dayChangePct: 0, unrealizedPnl: 0, unrealizedPct: 0, cashTotal: 0 },
       loanSummary: { totalOriginal: 0, totalRemaining: 0, totalMonthly: 0, weightedApr: 0, progressPct: 0, nextDue: null, items: [] },
@@ -1237,6 +1242,28 @@
       return results;
     }
 
+    async function fetchFugleQuote(sym) {
+      const code = sym.replace(/\.(TW|TWO)$/i, "");
+      const res = await fetch(`https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/${encodeURIComponent(code)}`, {
+        cache: "no-store",
+        headers: { "X-API-KEY": state.fugleApiKey }
+      });
+      if (!res.ok) throw new Error(`Fugle HTTP ${res.status}`);
+      const d = await res.json();
+      const price = Number(d.closePrice || d.lastPrice || d.previousClose);
+      if (!(price > 0)) throw new Error("Invalid Fugle quote");
+      return { price, prev_close: Number(d.previousClose || d.referencePrice || price), source: "Fugle", date: d.date };
+    }
+
+    // 台股：先用富果，失敗或沒填金鑰就退回 FinMind 收盤價
+    async function fetchTwQuote(sym) {
+      if (state.fugleApiKey) {
+        try { return await fetchFugleQuote(sym); }
+        catch (err) { console.warn("富果抓取失敗：", sym, err.message); }
+      }
+      return fetchFinMindQuote(sym);
+    }
+
     async function fetchFinMindQuote(sym) {
       const code = sym.replace(/\.(TW|TWO)$/i, "");
       const start = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
@@ -1292,10 +1319,10 @@
           // 台股只抓收盤價（FinMind）；下面的即時流程暫時不會執行
           await Promise.allSettled(twSyms.map(async (sym) => {
             try {
-              state.quotes[sym] = await fetchFinMindQuote(sym);
+              state.quotes[sym] = await fetchTwQuote(sym);
               successCount++;
             } catch (err) {
-              console.warn("FinMind 抓取失敗：", sym, err.message);
+              console.warn("台股抓取失敗：", sym, err.message);
             }
           }));
           return;
@@ -1388,7 +1415,9 @@
           .map(a => state.quotes[a.symbol]?.date)
           .filter(Boolean)
           .sort()[0];
-        twEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color: var(--subtext);"></span><span>台股收盤價</span><span class="tabular-nums">${twDate ? twDate.slice(5).replace("-", "/") : "--"}</span>`;
+        const isFugle = state.assets.filter(a => a.category === "tw_stock").every(a => state.quotes[a.symbol]?.source === "Fugle");
+        const twLabel = !isFugle ? "台股收盤價 (FinMind)" : mkt.twOpen ? "台股盤中 · 富果即時" : "台股收盤價 (富果)";
+        twEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color: var(--subtext);"></span><span>${twLabel}</span><span class="tabular-nums">${twDate ? twDate.slice(5).replace("-", "/") : "--"}</span>`;
       }
       if (usEl) {
         usEl.innerHTML = mkt.usOpen
@@ -2823,6 +2852,10 @@
             state.geminiApiKey = d.gemini_api_key;
             localStorage.setItem("tony_gemini_key", state.geminiApiKey);
           }
+          if (d.fugle_api_key) {
+            state.fugleApiKey = d.fugle_api_key;
+            localStorage.setItem("tony_fugle_key", state.fugleApiKey);
+          }
           if (d.finnhub_api_key) {
             state.finnhubApiKey = d.finnhub_api_key;
             localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
@@ -2850,6 +2883,7 @@
           daily_snapshots: state.dailySnapshots,
           gemini_api_key: state.geminiApiKey,
           finnhub_api_key: state.finnhubApiKey,
+          fugle_api_key: state.fugleApiKey,
           last_updated: new Date().toISOString()
         }, { merge: true });
         setCloudBadge("ok", "Synced");
@@ -2904,6 +2938,20 @@
 
     // ── 16. EVENT LISTENERS ───────────────────────────────────────
     document.getElementById("btnRefresh").addEventListener("click", () => refreshMarketData(true));
+
+    // 盤中每分鐘更新台股（到 13:40 為止，確保拿到收盤價）
+    setInterval(async () => {
+      const mkt = getMarketStatus();
+      const closing = mkt.twTimeStr > "13:30" && mkt.twTimeStr <= "13:40";
+      if (!state.user || !state.fugleApiKey || document.hidden || !(mkt.twOpen || closing)) return;
+      const syms = [...new Set(state.assets.filter(a => a.category === "tw_stock").map(a => a.symbol))];
+      await Promise.allSettled(syms.map(async (sym) => { state.quotes[sym] = await fetchFugleQuote(sym); }));
+      localStorage.setItem("tony_quotes", JSON.stringify(state.quotes));
+      updateMarketStatusPills(mkt);
+      computePortfolio();
+      renderHero();
+      renderLedger();
+    }, 60000);
     document.getElementById("btnThemeLight").addEventListener("click", () => { state.theme = "light"; applyTheme(); });
     document.getElementById("btnThemeDark").addEventListener("click", () => { state.theme = "dark"; applyTheme(); });
     document.getElementById("btnPrivacy").addEventListener("click", () => { state.numsVisible = !state.numsVisible; applyPrivacyUI(); });
@@ -2999,6 +3047,7 @@
     document.getElementById("btnSettings").addEventListener("click", () => {
       document.getElementById("inputGeminiKey").value = state.geminiApiKey;
       document.getElementById("inputFinnhubKey").value = state.finnhubApiKey;
+      document.getElementById("inputFugleKey").value = state.fugleApiKey;
       document.getElementById("settingsModal").classList.remove("hidden");
     });
 
@@ -3007,6 +3056,8 @@
       state.finnhubApiKey = document.getElementById("inputFinnhubKey").value.trim();
       localStorage.setItem("tony_gemini_key", state.geminiApiKey);
       localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
+      state.fugleApiKey = document.getElementById("inputFugleKey").value.trim();
+      localStorage.setItem("tony_fugle_key", state.fugleApiKey);
       await saveAssetsToCloud(true);
       document.getElementById("settingsModal").classList.add("hidden");
       refreshMarketData(false);
