@@ -1246,7 +1246,7 @@
       if (!rows.length) throw new Error("FinMind empty");
       const last = rows[rows.length - 1];
       const prev = rows.length >= 2 ? rows[rows.length - 2] : last;
-      return { price: Number(last.close), prev_close: Number(prev.close || last.close), source: "FinMind" };
+            return { price: Number(last.close), prev_close: Number(prev.close || last.close), source: "FinMind", date: last.date };
     }
 
     async function refreshMarketData(showToastMsg = false) {
@@ -1288,7 +1288,17 @@
 
         // 2b. TW Stocks (Live multi-source race when open; Yahoo/TWSE/FinMind waterfall when closed)
         const twPromise = (async () => {
-          if (!twSyms.length) return;
+        if (!twSyms.length) return;
+          // 台股只抓收盤價（FinMind）；下面的即時流程暫時不會執行
+          await Promise.allSettled(twSyms.map(async (sym) => {
+            try {
+              state.quotes[sym] = await fetchFinMindQuote(sym);
+              successCount++;
+            } catch (err) {
+              console.warn("FinMind 抓取失敗：", sym, err.message);
+            }
+          }));
+          return;
           if (mkt.twOpen) {
             const misPromise = fetchTwseMisBatch(twSyms, true);
             await Promise.allSettled(twSyms.map(async (sym) => {
@@ -1356,6 +1366,7 @@
         await Promise.all([cryptoPromise, twPromise, usPromise]);
         localStorage.setItem("tony_quotes", JSON.stringify(state.quotes));
 
+        updateMarketStatusPills(mkt);
         computePortfolio();
         recordDailySnapshot();
         renderAll();
@@ -1372,9 +1383,12 @@
       const twEl = document.getElementById("twMarketPill");
       const usEl = document.getElementById("usMarketPill");
       if (twEl) {
-        twEl.innerHTML = mkt.twOpen
-          ? `<span class="w-2 h-2 rounded-full live-dot" style="background-color: var(--green);"></span><span style="color: var(--text);">台股開盤中 · 即時價</span><span class="tabular-nums" style="color: var(--subtext);">${mkt.twTimeStr}</span>`
-          : `<span class="w-2 h-2 rounded-full" style="background-color: var(--subtext);"></span><span>台股已收盤 · 收盤價</span><span class="tabular-nums">${mkt.twTimeStr}</span>`;
+                const twDate = state.assets
+          .filter(a => a.category === "tw_stock")
+          .map(a => state.quotes[a.symbol]?.date)
+          .filter(Boolean)
+          .sort()[0];
+        twEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color: var(--subtext);"></span><span>台股收盤價</span><span class="tabular-nums">${twDate ? twDate.slice(5).replace("-", "/") : "--"}</span>`;
       }
       if (usEl) {
         usEl.innerHTML = mkt.usOpen
