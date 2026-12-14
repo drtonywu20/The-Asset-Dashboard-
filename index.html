@@ -183,6 +183,10 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
+    #addTradeMode { display: flex; }
+    #addTradeMode .seg-btn { padding: 8px 12px; font-size: 13px; }
+    html[data-theme="dark"] #addTradeMode .seg-btn.active { background-color: #636366; }
+
     /* Full-width balanced segmented filter on mobile portrait */
     @media (max-width: 639px) {
       #ledgerCategoryFilter { display: flex; width: 100%; }
@@ -396,9 +400,9 @@
             </svg>
           </button>
 
-          <button id="btnAddAsset" type="button" class="apple-btn-primary h-8 sm:h-9 px-3 sm:px-3.5 text-xs">
+          <button id="btnAddAsset" type="button" title="資產買賣" class="apple-btn-primary h-8 sm:h-9 px-3 sm:px-3.5 text-xs">
             <span>＋</span>
-            <span class="nav-label-sm hidden sm:inline">新增資產</span>
+            <span class="nav-label-sm hidden sm:inline">資產買賣</span>
           </button>
 
           <button id="btnLogout" type="button" title="登出" class="hidden apple-btn h-8 sm:h-9 px-2.5 text-xs" style="color: var(--red);">登出</button>
@@ -638,11 +642,15 @@
   <div id="addModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
     <div class="apple-card modal-panel w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold tracking-tight">新增資產</h3>
+        <h3 class="text-lg font-bold tracking-tight">資產買賣</h3>
         <button type="button" class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
       </div>
 
       <div class="space-y-4">
+        <div id="addTradeMode" class="seg-group w-full">
+          <button type="button" class="seg-btn active flex-1" data-mode="buy">買進</button>
+          <button type="button" class="seg-btn flex-1" data-mode="sell">賣出</button>
+        </div>
         <div>
           <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">搜尋代號 (2330, 00631L, AAPL, BTC-USD)</label>
           <div class="flex gap-2">
@@ -682,15 +690,22 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">持有股數 (Quantity)</label>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);" id="addQtyLabel">買進股數 (Quantity)</label>
               <input id="addQty" type="number" step="any" min="0" required class="apple-input w-full px-3.5 py-2.5 text-sm font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">平均成本 (Avg Cost)</label>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);" id="addCostLabel">買進價格 (Price)</label>
               <input id="addCost" type="number" step="any" min="0" required class="apple-input w-full px-3.5 py-2.5 text-sm font-mono" />
             </div>
           </div>
-          <button type="submit" class="apple-btn-primary w-full py-3 text-sm mt-2">儲存至資產組合</button>
+          <div class="space-y-1">
+            <label class="flex items-center gap-2 text-xs cursor-pointer" style="color: var(--text);">
+              <input id="addCashLink" type="checkbox" checked class="w-4 h-4" style="accent-color: var(--blue);" />
+              <span>同步調整現金水位 (Cash TWD)</span>
+            </label>
+            <div id="addCashHint" class="text-[11px] tabular-nums pl-6" style="color: var(--subtext);"></div>
+          </div>
+          <button id="addSubmitBtn" type="submit" class="apple-btn-primary w-full py-3 text-sm mt-2">確認買進</button>
         </form>
       </div>
     </div>
@@ -766,6 +781,13 @@
               <label class="block text-xs font-semibold mb-1.5" style="color: var(--subtext);">平均成本 (Avg Cost)</label>
               <input id="editAddCost" type="number" step="any" min="0" required class="apple-input w-full px-3.5 py-2.5 text-sm font-mono" />
             </div>
+          </div>
+          <div class="space-y-1">
+            <label class="flex items-center gap-2 text-xs cursor-pointer" style="color: var(--text);">
+              <input id="editCashLink" type="checkbox" checked class="w-4 h-4" style="accent-color: var(--blue);" />
+              <span>同步調整現金水位 (Cash TWD)</span>
+            </label>
+            <div id="editCashHint" class="text-[11px] tabular-nums pl-6" style="color: var(--subtext);"></div>
           </div>
           <button type="submit" class="apple-btn-primary w-full py-3 text-sm mt-2">儲存至資產組合</button>
         </form>
@@ -2240,6 +2262,7 @@
 
       // Reset Add pane
       document.getElementById("editAddAssetForm").reset();
+      tickerForms.editAddAssetForm?.resetAll();
       document.getElementById("editSearchTickerInput").value = "";
       document.getElementById("editSearchResults").classList.add("hidden");
       switchEditModalTab("adjust");
@@ -2377,9 +2400,7 @@
 
     document.getElementById("btnPrefillSameTicker").addEventListener("click", () => {
       if (!currentEditingAsset) return;
-      document.getElementById("editAddSymbol").value = currentEditingAsset.symbol;
-      document.getElementById("editAddName").value = currentEditingAsset.name;
-      document.getElementById("editAddCategory").value = currentEditingAsset.category;
+      tickerForms.editAddAssetForm.lock(currentEditingAsset);
       document.getElementById("editSearchResults").classList.add("hidden");
       document.getElementById("editAddQty").focus();
       showToast(`已帶入 ${currentEditingAsset.symbol}，請選擇券商並輸入股數`);
@@ -2580,7 +2601,149 @@
       return [...resultsMap.values()].slice(0, 8);
     }
 
-    function bindTickerSearchAndForm({ inputId, btnId, resultsId, formId, symId, nameId, catId, accId, qtyId, costId, modalId }) {
+    const tickerForms = {};
+
+    // 代號正規化：台股忽略 .TW/.TWO 後綴，其他標的忽略 . - _，用來比對是否為已持有的同一檔
+    function tickerBaseKey(sym, cat) {
+      const t = String(sym || "").toUpperCase().trim();
+      if (cat === "tw_stock" || /\.(TW|TWO)$/.test(t) || /^[0-9]{4,6}[A-Z]{0,2}$/.test(t)) return "TW:" + t.replace(/\.(TW|TWO)$/, "");
+      return "X:" + t.replace(/[.\-_\s]/g, "");
+    }
+
+    // 已持有同一檔時，沿用原本的代號、名稱與類別，確保能合併顯示
+    function canonicalizeAsset(rawSym, rawName, cat) {
+      let sym = String(rawSym || "").trim().toUpperCase();
+      if (/^[0-9]{4,6}[A-Z]{0,2}$/.test(sym)) sym += ".TW";
+      const key = tickerBaseKey(sym, cat);
+      const hit = state.assets.find(a => a.category !== "cash" && Number(a.quantity) > 0 && tickerBaseKey(a.symbol, a.category) === key);
+      if (hit) return { symbol: hit.symbol, name: hit.name, category: hit.category, existing: true };
+      return { symbol: sym, name: String(rawName || "").trim() || sym, category: cat, existing: false };
+    }
+
+    function peekCashRecord() {
+      return state.assets.find(a => a.category === "cash" && a.symbol === "TWD") || state.assets.find(a => a.category === "cash");
+    }
+    function getCashRecord() {
+      let c = peekCashRecord();
+      if (!c) {
+        c = { id: "TWD_CASH", name: "Cash (TWD)", symbol: "TWD", category: "cash", account: "Default", quantity: 0, average_cost: 1 };
+        state.assets.push(c);
+      }
+      return c;
+    }
+
+    function bindTickerSearchAndForm({ inputId, btnId, resultsId, formId, symId, nameId, catId, accId, qtyId, costId, modalId, cashChkId, cashHintId, modeGroupId, qtyLabelId, costLabelId, submitBtnId }) {
+      const $ = (id) => (id ? document.getElementById(id) : null);
+      const formEl = $(formId), symEl = $(symId), nameEl = $(nameId), catEl = $(catId), accEl = $(accId), qtyEl = $(qtyId), costEl = $(costId);
+      const chkEl = $(cashChkId), hintEl = $(cashHintId), modeGroup = $(modeGroupId);
+      const fx = () => state.exchangeRate || 32.5;
+      const isUsd = (cat) => cat === "us_stock" || cat === "crypto";
+      const round2 = (n) => Math.round(n * 100) / 100;
+      const round8 = (n) => Math.round(n * 1e8) / 1e8;
+      let mode = "buy";
+      let locked = false;
+      let autoPrice = false;
+
+      // 鎖定後顯示的代號 / 名稱列
+      const lockBar = document.createElement("div");
+      lockBar.className = "items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl";
+      lockBar.style.cssText = "display:none; background-color: var(--bg-subtle); border: 1px solid var(--border);";
+      lockBar.innerHTML = `<div class="min-w-0"><div class="text-sm"><span class="font-bold font-mono lock-sym"></span> <span class="lock-name"></span></div><div class="text-[11px] lock-note" style="color: var(--subtext);"></div></div><button type="button" class="lock-reset text-xs font-semibold cursor-pointer shrink-0" style="color: var(--blue);">重新搜尋</button>`;
+      symEl.parentElement.before(lockBar);
+
+      const holdingRows = () => {
+        const c = canonicalizeAsset(symEl.value, nameEl.value, catEl.value);
+        const key = tickerBaseKey(c.symbol, c.category);
+        return state.assets.filter(a => a.category !== "cash" && tickerBaseKey(a.symbol, a.category) === key && (a.account || "Default") === accEl.value);
+      };
+
+      const updateHint = () => {
+        if (!hintEl) return;
+        const cat = catEl.value;
+        const qty = parseFloat(qtyEl.value) || 0, price = parseFloat(costEl.value) || 0;
+        const parts = [];
+        if (mode === "sell" && symEl.value.trim()) {
+          parts.push(`此帳戶目前持有 ${fmtQty(holdingRows().reduce((t, a) => t + (Number(a.quantity) || 0), 0))} 股`);
+        }
+        if (chkEl?.checked && cat !== "cash" && qty > 0 && price > 0) {
+          const usd = isUsd(cat);
+          const twd = qty * price * (usd ? fx() : 1);
+          parts.push(`${mode === "buy" ? "預計扣除" : "預計增加"}現金 NT$ ${Math.round(twd).toLocaleString("en-US")}${usd ? `（US$ ${(qty * price).toLocaleString("en-US", { maximumFractionDigits: 2 })} × ${fx().toFixed(2)}）` : ""}`);
+        }
+        hintEl.textContent = parts.join("　");
+      };
+
+      const prefillSellPrice = () => {
+        const q = state.quotes[symEl.value.trim().toUpperCase()];
+        if (mode === "sell" && !costEl.value && q?.price > 0) { costEl.value = q.price; autoPrice = true; }
+      };
+
+      const setMode = (m) => {
+        mode = m;
+        modeGroup?.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+        const ql = $(qtyLabelId), cl = $(costLabelId), sb = $(submitBtnId);
+        if (ql) ql.textContent = m === "buy" ? "買進股數 (Quantity)" : "賣出股數 (Quantity)";
+        if (cl) cl.textContent = m === "buy" ? "買進價格 (Price)" : "賣出價格 (Price)";
+        if (sb) sb.textContent = m === "buy" ? "確認買進" : "確認賣出";
+        if (m === "buy" && autoPrice) { costEl.value = ""; autoPrice = false; }
+        if (m === "sell" && locked) prefillSellPrice();
+        updateHint();
+      };
+
+      const unlock = () => {
+        locked = false;
+        catEl.disabled = false;
+        symEl.parentElement.style.display = "";
+        nameEl.parentElement.style.display = "";
+        lockBar.style.display = "none";
+      };
+
+      const lock = ({ symbol, name, category }) => {
+        const c = canonicalizeAsset(symbol, name, category);
+        symEl.value = c.symbol;
+        nameEl.value = c.name;
+        catEl.value = c.category;
+        catEl.disabled = true;
+        locked = true;
+        symEl.parentElement.style.display = "none";
+        nameEl.parentElement.style.display = "none";
+        lockBar.querySelector(".lock-sym").textContent = c.symbol;
+        lockBar.querySelector(".lock-name").textContent = c.name;
+        lockBar.querySelector(".lock-note").textContent = c.existing ? "已持有此標的，會自動併入同一檔" : "已自動鎖定代號與名稱";
+        lockBar.style.display = "flex";
+        if (c.category === "tw_stock" || c.category === "crypto") accEl.value = "Default";
+        else if (c.category === "us_stock" && accEl.value === "Default") {
+          const key = tickerBaseKey(c.symbol, c.category);
+          const h = state.assets.find(a => a.account && a.account !== "Default" && tickerBaseKey(a.symbol, a.category) === key);
+          accEl.value = h ? h.account : "Cathay";
+        }
+        prefillSellPrice();
+        updateHint();
+        qtyEl.focus();
+      };
+
+      const resetAll = () => {
+        formEl.reset();
+        unlock();
+        autoPrice = false;
+        setMode("buy");
+      };
+      tickerForms[formId] = { lock, resetAll };
+
+      lockBar.querySelector(".lock-reset").addEventListener("click", () => {
+        unlock();
+        symEl.value = "";
+        nameEl.value = "";
+        updateHint();
+        $(inputId).focus();
+      });
+      modeGroup?.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+      qtyEl.addEventListener("input", updateHint);
+      costEl.addEventListener("input", () => { autoPrice = false; updateHint(); });
+      accEl.addEventListener("change", updateHint);
+      catEl.addEventListener("change", updateHint);
+      chkEl?.addEventListener("change", updateHint);
+
       const runSearch = async () => {
         const kw = document.getElementById(inputId).value.trim();
         const box = document.getElementById(resultsId);
@@ -2596,7 +2759,7 @@
 
         const fallbackActionHtml = `
           <button type="button" class="search-pick w-full text-left px-3.5 py-2.5 text-xs hover:opacity-80 cursor-pointer flex justify-between items-center gap-2"
-            data-sym="${guessedSym}" data-name="${guessedSym}" data-cat="${guessedCat}"
+            data-sym="${guessedSym}" data-name="${guessedSym}" data-cat="${guessedCat}" data-manual="1"
             style="border-color: var(--border); color: var(--blue);">
             <span class="font-bold font-mono shrink-0">＋ 直接套用 ${guessedSym}</span>
             <span class="truncate text-right" style="color: var(--subtext);">手動填寫名稱與成本</span>
@@ -2613,11 +2776,19 @@
 
         box.querySelectorAll(".search-pick").forEach(btn => {
           btn.addEventListener("click", () => {
-            document.getElementById(symId).value = btn.dataset.sym;
-            document.getElementById(nameId).value = btn.dataset.name;
-            document.getElementById(catId).value = btn.dataset.cat;
+            const pick = { symbol: btn.dataset.sym, name: btn.dataset.name, category: btn.dataset.cat };
             box.classList.add("hidden");
-            document.getElementById(qtyId).focus();
+            if (btn.dataset.manual) {
+              // 搜尋不到時才讓使用者手動填名稱
+              unlock();
+              symEl.value = pick.symbol;
+              nameEl.value = pick.name;
+              catEl.value = pick.category;
+              updateHint();
+              nameEl.focus();
+            } else {
+              lock(pick);
+            }
           });
         });
       };
@@ -2627,19 +2798,49 @@
         if (e.key === "Enter") { e.preventDefault(); runSearch(); }
       });
 
-      document.getElementById(formId).addEventListener("submit", async (e) => {
+      formEl.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const sym = document.getElementById(symId).value.trim().toUpperCase();
-        const name = document.getElementById(nameId).value.trim() || sym;
-        const cat = document.getElementById(catId).value;
-        const acc = document.getElementById(accId).value;
-        const qty = parseFloat(document.getElementById(qtyId).value) || 0;
-        const cost = parseFloat(document.getElementById(costId).value) || 0;
-        if (!sym) return;
+        if (!symEl.value.trim()) return;
+        const c = canonicalizeAsset(symEl.value, nameEl.value, catEl.value);
+        const sym = c.symbol, name = c.name, cat = c.category;
+        const acc = accEl.value;
+        const qty = round8(parseFloat(qtyEl.value) || 0);
+        const price = parseFloat(costEl.value) || 0;
+        if (!(qty > 0)) return showToast("請輸入大於 0 的股數");
+        if (mode === "sell" && !(price > 0)) return showToast("請輸入賣出價格");
 
-        state.assets.push({ id: `${sym}_${Date.now()}`, name, symbol: sym, category: cat, account: acc, quantity: qty, average_cost: cost });
+        const linkCash = !!chkEl?.checked && cat !== "cash";
+        const amountTWD = qty * price * (isUsd(cat) ? fx() : 1);
+
+        if (mode === "sell") {
+          if (cat === "cash") return showToast("現金請在「調整部位」中直接修改");
+          const key = tickerBaseKey(sym, cat);
+          const rows = state.assets.filter(a => a.category !== "cash" && tickerBaseKey(a.symbol, a.category) === key && (a.account || "Default") === acc);
+          const have = rows.reduce((t, a) => t + (Number(a.quantity) || 0), 0);
+          if (!rows.length || have <= 0) return showToast(`${ACCOUNT_LABELS[acc] || acc} 沒有持有 ${sym.split(".")[0]}`);
+          if (qty > have + 1e-9) return showToast(`賣出股數超過持有（目前持有 ${fmtQty(have)}）`);
+          let left = qty;
+          for (const r of rows) {
+            if (left <= 0) break;
+            const own = Number(r.quantity) || 0;
+            const take = Math.min(own, left);
+            r.quantity = round8(own - take);
+            left = round8(left - take);
+          }
+          state.assets = state.assets.filter(a => !(rows.includes(a) && !(a.quantity > 1e-9)));
+          if (linkCash) { const cash = getCashRecord(); cash.quantity = round2((Number(cash.quantity) || 0) + amountTWD); }
+        } else {
+          if (linkCash) {
+            const before = Number(peekCashRecord()?.quantity) || 0;
+            const after = round2(before - amountTWD);
+            if (after < 0 && !confirm(`現金不足：目前 NT$ ${Math.round(before).toLocaleString("en-US")}，本次需要 NT$ ${Math.round(amountTWD).toLocaleString("en-US")}。\n儲存後現金會變成 NT$ ${Math.round(after).toLocaleString("en-US")}，仍要繼續嗎？`)) return;
+            getCashRecord().quantity = after;
+          }
+          state.assets.push({ id: `${sym}_${Date.now()}`, name, symbol: sym, category: cat, account: acc, quantity: qty, average_cost: price });
+        }
+
         state.perfCache = {};
-        document.getElementById(formId).reset();
+        resetAll();
         document.getElementById(modalId).classList.add("hidden");
         computePortfolio();
         renderAll();
@@ -2651,12 +2852,15 @@
     bindTickerSearchAndForm({
       inputId: "searchTickerInput", btnId: "btnSearchTicker", resultsId: "searchResults",
       formId: "addAssetForm", symId: "addSymbol", nameId: "addName", catId: "addCategory",
-      accId: "addAccount", qtyId: "addQty", costId: "addCost", modalId: "addModal"
+      accId: "addAccount", qtyId: "addQty", costId: "addCost", modalId: "addModal",
+      cashChkId: "addCashLink", cashHintId: "addCashHint", modeGroupId: "addTradeMode",
+      qtyLabelId: "addQtyLabel", costLabelId: "addCostLabel", submitBtnId: "addSubmitBtn"
     });
     bindTickerSearchAndForm({
       inputId: "editSearchTickerInput", btnId: "btnEditSearchTicker", resultsId: "editSearchResults",
       formId: "editAddAssetForm", symId: "editAddSymbol", nameId: "editAddName", catId: "editAddCategory",
-      accId: "editAddAccount", qtyId: "editAddQty", costId: "editAddCost", modalId: "editModal"
+      accId: "editAddAccount", qtyId: "editAddQty", costId: "editAddCost", modalId: "editModal",
+      cashChkId: "editCashLink", cashHintId: "editCashHint"
     });
 
     // ── 12. LOAN SETTINGS MODAL ───────────────────────────────────
@@ -3039,6 +3243,7 @@
     // Modals Open/Close
     document.getElementById("btnAddAsset").addEventListener("click", () => {
       document.getElementById("addAssetForm").reset();
+      tickerForms.addAssetForm?.resetAll();
       document.getElementById("searchTickerInput").value = "";
       document.getElementById("searchResults").classList.add("hidden");
       document.getElementById("addModal").classList.remove("hidden");
