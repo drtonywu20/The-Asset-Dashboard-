@@ -642,7 +642,7 @@
   <div id="addModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
     <div class="apple-card modal-panel w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold tracking-tight">資產買賣</h3>
+        <div class="flex items-baseline gap-3"><h3 class="text-lg font-bold tracking-tight">資產買賣</h3><button id="btnOpenTrades" type="button" class="text-xs font-semibold cursor-pointer" style="color: var(--blue);">交易紀錄</button></div>
         <button type="button" class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
       </div>
 
@@ -859,6 +859,24 @@
         </div>
       </div>
 
+      <!-- 交易紀錄與自動備份 -->
+      <div>
+        <div class="set-title">交易紀錄與自動備份</div>
+        <div class="set-group">
+          <button id="btnOpenTradesSettings" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>交易紀錄（流水表）</span></button>
+          <label class="set-row">
+            <span>自動備份（每月第一次開啟／每次買賣後）</span>
+            <input id="chkAutoBackup" type="checkbox" checked class="w-4 h-4 shrink-0" style="accent-color: var(--blue);" />
+          </label>
+          <div class="set-row"><span>Google 雲端硬碟</span><span id="driveStatus" class="text-xs text-right" style="color: var(--subtext);">未連結</span></div>
+          <button id="btnDriveConnect" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>連結並上傳至 Google 雲端硬碟</span></button>
+          <button id="btnBackupNow" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span>立即備份一份</span></button>
+          <button id="btnDriveOff" type="button" class="set-row set-link hidden" style="color: var(--subtext);"><span>中斷雲端硬碟連結（改為下載到裝置）</span></button>
+          <div class="set-field"><div id="backupLast" class="text-xs" style="color: var(--subtext);"></div>
+            <div class="text-[11px] mt-1" style="color: var(--subtext);">檔名：Tony's asset 日期.json，存放於「Tony's Assets Backup」資料夾，同一天只保留最新一份。</div></div>
+        </div>
+      </div>
+
       <!-- JSON Backup & Restore -->
       <div>
         <div class="set-title">資產資料備份與還原 (JSON)</div>
@@ -877,14 +895,36 @@
     </div>
   </div>
 
+  <!-- 交易紀錄 Modal -->
+  <div id="tradesModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="apple-card modal-panel w-full max-w-md p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-baseline gap-3"><h3 class="text-lg font-bold tracking-tight">交易紀錄</h3><span id="tradesCount" class="text-xs" style="color: var(--subtext);"></span></div>
+        <button type="button" class="close-modal w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background-color: var(--bg-subtle); color: var(--subtext);">✕</button>
+      </div>
+      <div id="tradesFilter" class="seg-group w-full mb-1" style="display:flex;">
+        <button type="button" class="seg-btn active flex-1" data-f="all">全部</button>
+        <button type="button" class="seg-btn flex-1" data-f="buy">買進</button>
+        <button type="button" class="seg-btn flex-1" data-f="sell">賣出</button>
+      </div>
+      <div id="tradesList" class="divide-y" style="border-color: var(--border);"></div>
+    </div>
+  </div>
+
+  <!-- 備份待上傳提示 -->
+  <div id="backupBanner" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xl flex items-center gap-3" style="background-color: var(--text); color: var(--bg);">
+    <span id="backupBannerText"></span>
+    <button id="btnBackupUpload" type="button" class="cursor-pointer underline">立即上傳</button>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 right-5 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xl transition-all" style="background-color: var(--text); color: var(--bg);"></div>
 
   <!-- ===================== APPLICATION SCRIPT ===================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ── 1. BUILT-IN HIGH-RES FINANCIAL APP ICON (512x512 PNG) ─────
     (function generateAppIcon() {
@@ -953,6 +993,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    const driveProvider = new GoogleAuthProvider();
+    driveProvider.addScope("https://www.googleapis.com/auth/drive.file");
     const PORTFOLIO_DOC = doc(db, "portfolios", "tony_portfolio");
 
     const DEFAULT_ASSETS = [
@@ -1024,6 +1066,11 @@
       loans: JSON.parse(localStorage.getItem("tony_loans") || "null") || structuredClone(DEFAULT_LOANS),
       dailySnapshots: JSON.parse(localStorage.getItem("tony_snapshots") || "{}"),
       quotes: JSON.parse(localStorage.getItem("tony_quotes") || "{}"),
+      trades: JSON.parse(localStorage.getItem("tony_trades") || "[]"),
+      cloudReady: false,
+      cloudRev: 0,
+      autoBackup: localStorage.getItem("tony_auto_backup") !== "0",
+      backupMeta: JSON.parse(localStorage.getItem("tony_backup_meta") || "{}"),
       geminiApiKey: localStorage.getItem("tony_gemini_key") || "",
       finnhubApiKey: localStorage.getItem("tony_finnhub_key") || "",
       fugleApiKey: localStorage.getItem("tony_fugle_key") || "",
@@ -1619,7 +1666,7 @@
         cash: Math.round(cash)
       };
       localStorage.setItem("tony_snapshots", JSON.stringify(state.dailySnapshots));
-      saveAssetsToCloud(false);
+      saveSnapshotToCloud(todayKey);
     }
 
     // ── 8. RENDER UI ──────────────────────────────────────────────
@@ -2839,12 +2886,22 @@
           state.assets.push({ id: `${sym}_${Date.now()}`, name, symbol: sym, category: cat, account: acc, quantity: qty, average_cost: price });
         }
 
+        if (cat !== "cash") {
+          state.trades.push({
+            id: `T${Date.now()}`, ts: new Date().toISOString(), date: getTaiwanTodayStr(),
+            type: mode, symbol: sym, name, category: cat, account: acc, quantity: qty, price,
+            currency: isUsd(cat) ? "USD" : "TWD", fx: isUsd(cat) ? fx() : 1,
+            amountTWD: round2(amountTWD), cashLinked: linkCash
+          });
+          localStorage.setItem("tony_trades", JSON.stringify(state.trades));
+        }
         state.perfCache = {};
         resetAll();
         document.getElementById(modalId).classList.add("hidden");
         computePortfolio();
         renderAll();
-        await saveAssetsToCloud(true);
+        const saved = await saveAssetsToCloud(true);
+        if (saved && cat !== "cash") runBackup("trade");
         refreshMarketData(false);
       });
     }
@@ -2997,47 +3054,50 @@
       const fullPrompt = `${AI_SYSTEM_PROMPT}\n\n---\n\n${ctx}\n\n使用者指令: ${userMsg}`;
       const candidateModels = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 
-let replyText = null;
-let lastErr = "";
-let firstRealErr = "";
-const keyQ = encodeURIComponent(state.geminiApiKey);
-const tryModel = async (model) => {
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keyQ}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
-    });
-    const data = await res.json();
-    if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-      replyText = data.candidates[0].content.parts[0].text;
-      return true;
-    }
-    lastErr = data?.error?.message || `HTTP ${res.status}`;
-    if (res.status !== 404 && !firstRealErr) firstRealErr = `${model}：${lastErr}`;
-  } catch (err) {
-    lastErr = err.message;
-    if (!firstRealErr) firstRealErr = `${model}：${err.message}`;
-  }
-  return false;
-};
-for (const model of candidateModels) {
-  if (await tryModel(model)) break;
-}
-if (!replyText && !firstRealErr) {
-  try {
-    const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${keyQ}`);
-    const ld = await lr.json();
-    const names = (ld.models || [])
-      .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/(image|tts|live|audio|thinking|exp)/i.test(m.name))
-      .map(m => m.name.replace(/^models\//, ""))
-      .filter(n => !candidateModels.includes(n));
-    for (const model of names.slice(0, 4)) {
-      if (await tryModel(model)) break;
-    }
-  } catch (err) { /* ignore */ }
-}
-if (!replyText && firstRealErr) lastErr = firstRealErr;
+      let replyText = null;
+      let lastErr = "";
+      let firstRealErr = "";
+      const keyQ = encodeURIComponent(state.geminiApiKey);
+      const tryModel = async (model) => {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keyQ}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+          });
+          const data = await res.json();
+          if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            replyText = data.candidates[0].content.parts[0].text;
+            return true;
+          }
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+          // 404（模型不存在）不算真正原因；保留第一個其他錯誤（金鑰、配額等）
+          if (res.status !== 404 && !firstRealErr) firstRealErr = `${model}：${lastErr}`;
+        } catch (err) {
+          lastErr = err.message;
+          if (!firstRealErr) firstRealErr = `${model}：${err.message}`;
+        }
+        return false;
+      };
+      for (const model of candidateModels) {
+        if (await tryModel(model)) break;
+      }
+      // 全部失敗且不是金鑰/配額問題時，向 Google 查詢帳號目前可用的模型再試
+      if (!replyText && !firstRealErr) {
+        try {
+          const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${keyQ}`);
+          const ld = await lr.json();
+          const names = (ld.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/(image|tts|live|audio|thinking|exp)/i.test(m.name))
+            .map(m => m.name.replace(/^models\//, ""))
+            .filter(n => !candidateModels.includes(n));
+          for (const model of names.slice(0, 4)) {
+            if (await tryModel(model)) break;
+          }
+        } catch (err) { /* ignore */ }
+      }
+      if (!replyText && firstRealErr) lastErr = firstRealErr;
+
       if (replyText) {
         assistantBubble.innerHTML = marked.parse(replyText);
       } else {
@@ -3055,68 +3115,373 @@ if (!replyText && firstRealErr) lastErr = firstRealErr;
       el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${dotColor};"></span><span>${label}</span>`;
     }
 
+    function applyCloudData(d) {
+      if (Array.isArray(d.assets) && d.assets.length > 0) {
+        state.assets = d.assets;
+        localStorage.setItem("tony_assets", JSON.stringify(state.assets));
+      }
+      if (Array.isArray(d.loans) && d.loans.length > 0) {
+        state.loans = d.loans;
+        localStorage.setItem("tony_loans", JSON.stringify(state.loans));
+      }
+      if (Array.isArray(d.trades)) {
+        state.trades = d.trades;
+        localStorage.setItem("tony_trades", JSON.stringify(state.trades));
+      }
+      if (d.daily_snapshots && typeof d.daily_snapshots === "object") {
+        state.dailySnapshots = { ...state.dailySnapshots, ...d.daily_snapshots };
+        localStorage.setItem("tony_snapshots", JSON.stringify(state.dailySnapshots));
+      }
+      if (d.gemini_api_key) {
+        state.geminiApiKey = d.gemini_api_key;
+        localStorage.setItem("tony_gemini_key", state.geminiApiKey);
+      }
+      if (d.fugle_api_key) {
+        state.fugleApiKey = d.fugle_api_key;
+        localStorage.setItem("tony_fugle_key", state.fugleApiKey);
+      }
+      if (d.finnhub_api_key) {
+        state.finnhubApiKey = d.finnhub_api_key;
+        localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
+      }
+      if (d.backup_meta?.last_monthly && d.backup_meta.last_monthly > (state.backupMeta.last_monthly || "")) {
+        state.backupMeta.last_monthly = d.backup_meta.last_monthly;
+        localStorage.setItem("tony_backup_meta", JSON.stringify(state.backupMeta));
+      }
+      state.cloudRev = Number(d.rev) || 0;
+    }
+
     async function loadFromCloud() {
       try {
         const snap = await getDoc(PORTFOLIO_DOC);
         if (snap.exists()) {
-          const d = snap.data();
-          if (Array.isArray(d.assets) && d.assets.length > 0) {
-            state.assets = d.assets;
-            localStorage.setItem("tony_assets", JSON.stringify(state.assets));
-          }
-          if (Array.isArray(d.loans) && d.loans.length > 0) {
-            state.loans = d.loans;
-            localStorage.setItem("tony_loans", JSON.stringify(state.loans));
-          }
-          if (d.daily_snapshots && typeof d.daily_snapshots === "object") {
-            state.dailySnapshots = { ...state.dailySnapshots, ...d.daily_snapshots };
-            localStorage.setItem("tony_snapshots", JSON.stringify(state.dailySnapshots));
-          }
-          if (d.gemini_api_key) {
-            state.geminiApiKey = d.gemini_api_key;
-            localStorage.setItem("tony_gemini_key", state.geminiApiKey);
-          }
-          if (d.fugle_api_key) {
-            state.fugleApiKey = d.fugle_api_key;
-            localStorage.setItem("tony_fugle_key", state.fugleApiKey);
-          }
-          if (d.finnhub_api_key) {
-            state.finnhubApiKey = d.finnhub_api_key;
-            localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
-          }
+          applyCloudData(snap.data());
           setCloudBadge("ok", "Synced");
         } else {
+          state.cloudRev = 0;
           setCloudBadge("ok", "Ready");
         }
+        // 只有成功讀過雲端，之後才允許寫回雲端（避免用舊資料覆蓋新資料）
+        state.cloudReady = true;
       } catch (err) {
         console.error("Firestore read error:", err);
+        state.cloudReady = false;
         setCloudBadge("err", "權限被拒");
         showToast("資料庫讀取被拒，請檢查 Firebase 安全規則 Email");
       }
     }
 
-    async function saveAssetsToCloud(notify = true) {
-      localStorage.setItem("tony_assets", JSON.stringify(state.assets));
-      localStorage.setItem("tony_loans", JSON.stringify(state.loans));
-      localStorage.setItem("tony_snapshots", JSON.stringify(state.dailySnapshots));
-      if (!state.user) return;
+    // 其他裝置若已更新雲端，這裡會自動載入最新版本
+    let lastSyncCheck = 0, cloudSaving = false;
+    async function syncFromCloudIfNewer(force = false) {
+      if (!state.user || cloudSaving) return;
+      if (document.querySelector(".modal-backdrop:not(.hidden)")) return;
+      const now = Date.now();
+      if (!force && now - lastSyncCheck < 10000) return;
+      lastSyncCheck = now;
+      if (!state.cloudReady) {
+        await loadFromCloud();
+        if (state.cloudReady) { computePortfolio(); renderAll(); }
+        return;
+      }
+      try {
+        const snap = await getDoc(PORTFOLIO_DOC);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if ((Number(d.rev) || 0) > state.cloudRev) {
+          applyCloudData(d);
+          state.perfCache = {};
+          computePortfolio();
+          renderAll();
+          showToast("已載入其他裝置的最新資料");
+        }
+      } catch (err) {
+        console.warn("sync check failed:", err);
+      }
+    }
+
+    async function saveSnapshotToCloud(key) {
+      if (!state.user || !state.cloudReady || !state.dailySnapshots[key]) return;
       try {
         await setDoc(PORTFOLIO_DOC, {
-          assets: state.assets,
-          loans: state.loans,
-          daily_snapshots: state.dailySnapshots,
-          gemini_api_key: state.geminiApiKey,
-          finnhub_api_key: state.finnhubApiKey,
-          fugle_api_key: state.fugleApiKey,
-          last_updated: new Date().toISOString()
+          daily_snapshots: { [key]: state.dailySnapshots[key] },
+          last_snapshot_at: new Date().toISOString()
         }, { merge: true });
+      } catch (err) {
+        console.warn("snapshot write failed:", err);
+      }
+    }
+
+    async function saveAssetsToCloud(notify = true, opts = {}) {
+      localStorage.setItem("tony_assets", JSON.stringify(state.assets));
+      localStorage.setItem("tony_loans", JSON.stringify(state.loans));
+      localStorage.setItem("tony_trades", JSON.stringify(state.trades));
+      localStorage.setItem("tony_snapshots", JSON.stringify(state.dailySnapshots));
+      if (!state.user) return false;
+      if (!state.cloudReady) {
+        await loadFromCloud();
+        if (!state.cloudReady) {
+          setCloudBadge("err", "尚未讀取雲端");
+          if (notify) showToast("尚未成功讀取雲端，為避免覆蓋資料，已暫停寫入雲端");
+          return false;
+        }
+        if (!opts.force && state.cloudRev > 0) {
+          // 剛補讀到雲端資料：本機畫面可能是舊的，不可直接覆蓋
+          computePortfolio(); renderAll();
+          showToast("已載入雲端最新資料，請重新操作一次");
+          return false;
+        }
+      }
+      cloudSaving = true;
+      try {
+        const newRev = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(PORTFOLIO_DOC);
+          const cur = snap.exists() ? (Number(snap.data().rev) || 0) : 0;
+          if (!opts.force && cur !== state.cloudRev) throw new Error("STALE_REV");
+          tx.set(PORTFOLIO_DOC, {
+            assets: state.assets,
+            loans: state.loans,
+            trades: state.trades,
+            daily_snapshots: state.dailySnapshots,
+            gemini_api_key: state.geminiApiKey,
+            finnhub_api_key: state.finnhubApiKey,
+            fugle_api_key: state.fugleApiKey,
+            last_updated: new Date().toISOString(),
+            rev: cur + 1
+          }, { merge: true });
+          return cur + 1;
+        });
+        state.cloudRev = newRev;
         setCloudBadge("ok", "Synced");
         if (notify) showToast("已同步至 Firebase 雲端");
+        return true;
       } catch (err) {
+        if (err.message === "STALE_REV") {
+          setCloudBadge("err", "需重新載入");
+          if (confirm("另一台裝置已更新過雲端資料。\n\n按「確定」：載入雲端最新資料（這次的修改不會保留，請重新操作一次）\n按「取消」：維持目前畫面，不寫入雲端（不會覆蓋另一台的資料）")) {
+            await loadFromCloud();
+            state.perfCache = {};
+            computePortfolio(); renderAll();
+            showToast("已載入雲端最新資料");
+          }
+          return false;
+        }
         console.error("Firestore write error:", err);
         setCloudBadge("err", "同步失敗");
         if (notify) showToast("雲端寫入失敗，請檢查 Firebase 權限");
+        return false;
+      } finally {
+        cloudSaving = false;
       }
+    }
+
+    // ── 14b. AUTO BACKUP (JSON → Google Drive / 下載) ─────────────
+    const escHtml = (t) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const backupFileName = () => `Tony's asset ${getTaiwanTodayStr()}.json`;
+    function buildBackupJson() {
+      return JSON.stringify({
+        app: "Tony's Assets", format: 2, exported_at: new Date().toISOString(),
+        exchange_rate: state.exchangeRate,
+        assets: state.assets, loans: state.loans, trades: state.trades,
+        daily_snapshots: state.dailySnapshots
+      }, null, 2);
+    }
+    const getPending = () => { try { return JSON.parse(localStorage.getItem("tony_backup_pending") || "{}"); } catch (_) { return {}; } };
+    const setPending = (o) => { try { localStorage.setItem("tony_backup_pending", JSON.stringify(o)); } catch (_) {} };
+    const driveEnabled = () => localStorage.getItem("tony_drive_enabled") === "1";
+    function getDriveToken() {
+      try {
+        const o = JSON.parse(sessionStorage.getItem("tony_drive_token") || "null");
+        if (o && o.exp > Date.now()) return o.t;
+      } catch (_) {}
+      return null;
+    }
+    function downloadFile(name, content) {
+      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+    async function driveApi(url, token, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) } });
+      if (!r.ok) {
+        const e = new Error(`Drive HTTP ${r.status}`);
+        e.status = r.status;
+        try { e.detail = (await r.json())?.error?.message; } catch (_) {}
+        throw e;
+      }
+      return r.json();
+    }
+    async function driveUpload(name, content, token) {
+      const q = (v) => v.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const FOLDER = "Tony's Assets Backup";
+      let found = await driveApi(`https://www.googleapis.com/drive/v3/files?fields=files(id)&q=${encodeURIComponent(`name='${q(FOLDER)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`)}`, token);
+      let folderId = found.files?.[0]?.id;
+      if (!folderId) {
+        const f = await driveApi("https://www.googleapis.com/drive/v3/files?fields=id", token, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" })
+        });
+        folderId = f.id;
+      }
+      found = await driveApi(`https://www.googleapis.com/drive/v3/files?fields=files(id)&q=${encodeURIComponent(`name='${q(name)}' and '${folderId}' in parents and trashed=false`)}`, token);
+      const existing = found.files?.[0]?.id;
+      const meta = existing ? { name } : { name, parents: [folderId], mimeType: "application/json" };
+      const bd = "tonybackup" + Date.now();
+      const body = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${content}\r\n--${bd}--`;
+      const url = existing
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existing}?uploadType=multipart&fields=id`
+        : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id";
+      await driveApi(url, token, { method: existing ? "PATCH" : "POST", headers: { "Content-Type": `multipart/related; boundary=${bd}` }, body });
+    }
+    async function flushPending(token) {
+      const p = getPending();
+      const names = Object.keys(p);
+      let ok = 0;
+      for (const n of names) {
+        try { await driveUpload(n, p[n], token); delete p[n]; ok++; }
+        catch (e) { console.error("pending upload failed", e); if (e.status === 401) { sessionStorage.removeItem("tony_drive_token"); break; } }
+      }
+      setPending(p);
+      updateBackupUI();
+      return ok;
+    }
+    async function connectDrive() {
+      try {
+        const res = await reauthenticateWithPopup(auth.currentUser, driveProvider);
+        const token = GoogleAuthProvider.credentialFromResult(res)?.accessToken;
+        if (!token) throw new Error("沒有取得授權");
+        try { sessionStorage.setItem("tony_drive_token", JSON.stringify({ t: token, exp: Date.now() + 55 * 60 * 1000 })); } catch (_) {}
+        localStorage.setItem("tony_drive_enabled", "1");
+        const ok = await flushPending(token);
+        updateBackupUI();
+        showToast(ok > 0 ? `已上傳 ${ok} 份備份到 Google 雲端硬碟` : "已連結 Google 雲端硬碟");
+        return token;
+      } catch (err) {
+        console.error(err);
+        const m = String(err.code || err.message || err);
+        showToast(m.includes("popup-closed") || m.includes("cancelled") ? "已取消授權" : `連結雲端硬碟失敗：${err.message || err}`);
+        return null;
+      }
+    }
+    function markBackupDone(reason, where) {
+      if (reason === "monthly") {
+        state.backupMeta.last_monthly = getTaiwanTodayStr().slice(0, 7);
+        if (state.user && state.cloudReady) {
+          setDoc(PORTFOLIO_DOC, { backup_meta: { last_monthly: state.backupMeta.last_monthly } }, { merge: true }).catch(() => {});
+        }
+      }
+      state.backupMeta.last_at = new Date().toISOString();
+      state.backupMeta.last_where = where;
+      try { localStorage.setItem("tony_backup_meta", JSON.stringify(state.backupMeta)); } catch (_) {}
+      updateBackupUI();
+    }
+    async function runBackup(reason) {
+      if (!state.autoBackup && reason !== "manual") return;
+      const name = backupFileName();
+      const content = buildBackupJson();
+      if (driveEnabled()) {
+        const tok = getDriveToken();
+        if (tok) {
+          try {
+            await driveUpload(name, content, tok);
+            markBackupDone(reason, "drive");
+            showToast(`已備份至 Google 雲端硬碟：${name}`);
+            return;
+          } catch (e) {
+            console.error(e);
+            if (e.status === 401) sessionStorage.removeItem("tony_drive_token");
+            else showToast(`雲端硬碟上傳失敗：${e.detail || e.message}`);
+          }
+        }
+        const p = getPending(); p[name] = content; setPending(p);
+        markBackupDone(reason, "pending");
+        if (reason === "manual") { await connectDrive(); return; }
+        showToast("備份已產生，尚未上傳到雲端硬碟，請點畫面下方的「立即上傳」");
+        return;
+      }
+      downloadFile(name, content);
+      markBackupDone(reason, "download");
+      showToast(`已下載備份：${name}`);
+    }
+    function checkMonthlyBackup() {
+      if (!state.autoBackup || !state.cloudReady || !state.assets.length) return;
+      if (state.backupMeta.last_monthly === getTaiwanTodayStr().slice(0, 7)) return;
+      runBackup("monthly");
+    }
+    function updateBackupUI() {
+      const n = Object.keys(getPending()).length;
+      const banner = document.getElementById("backupBanner");
+      if (banner) {
+        banner.classList.toggle("hidden", n === 0 || !driveEnabled());
+        const t = document.getElementById("backupBannerText");
+        if (t) t.textContent = `有 ${n} 份備份尚未上傳到 Google 雲端硬碟`;
+      }
+      const chk = document.getElementById("chkAutoBackup");
+      if (chk) chk.checked = state.autoBackup;
+      const st = document.getElementById("driveStatus");
+      if (st) {
+        if (!driveEnabled()) st.textContent = "未連結（備份會下載到裝置）";
+        else st.textContent = getDriveToken() ? "已連結，授權有效" : "已連結，需重新授權";
+      }
+      const off = document.getElementById("btnDriveOff");
+      if (off) off.classList.toggle("hidden", !driveEnabled());
+      const last = document.getElementById("backupLast");
+      if (last) {
+        const m = state.backupMeta;
+        last.textContent = m.last_at
+          ? `最近一次：${new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", dateStyle: "short", timeStyle: "short", hour12: false }).format(new Date(m.last_at))}（${m.last_where === "drive" ? "雲端硬碟" : m.last_where === "pending" ? "待上傳" : "已下載"}）`
+          : "尚未備份過";
+      }
+    }
+
+    // ── 14c. TRADE LOG ────────────────────────────────────────────
+    let tradeFilter = "all";
+    function renderTrades() {
+      const box = document.getElementById("tradesList");
+      if (!box) return;
+      const on = state.numsVisible;
+      const rows = [...state.trades].filter(t => tradeFilter === "all" || t.type === tradeFilter)
+        .sort((a, b) => (b.ts || b.date || "").localeCompare(a.ts || a.date || ""));
+      document.getElementById("tradesCount").textContent = `共 ${state.trades.length} 筆`;
+      if (!rows.length) {
+        box.innerHTML = `<div class="py-10 text-center text-xs" style="color: var(--subtext);">還沒有交易紀錄。到「資產買賣」進行買進或賣出後，會自動記錄在這裡。</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(t => {
+        const buy = t.type === "buy";
+        const price = Number(t.price).toLocaleString("en-US", { maximumFractionDigits: 4 });
+        const amt = on ? `${buy ? "−" : "+"}NT$ ${Math.round(t.amountTWD).toLocaleString("en-US")}` : "••••";
+        const sub = on
+          ? `${escHtml(t.date)} · ${escHtml(ACCOUNT_LABELS[t.account] || t.account)} · ${fmtQty(t.quantity)} 股 @ ${t.currency === "USD" ? "US$" : ""}${price}`
+          : `${escHtml(t.date)} · ${escHtml(ACCOUNT_LABELS[t.account] || t.account)}`;
+        return `<div class="flex items-start justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold flex items-center gap-2 min-w-0">
+              <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold" style="color: ${buy ? "var(--blue)" : "var(--orange)"}; border: 1px solid currentColor;">${buy ? "買進" : "賣出"}</span>
+              <span class="font-mono shrink-0">${escHtml(String(t.symbol).replace(/\.(TW|TWO)$/, ""))}</span>
+              <span class="truncate font-normal text-xs" style="color: var(--subtext);">${escHtml(t.name)}</span>
+            </div>
+            <div class="text-[11px] mt-1" style="color: var(--subtext);">${sub}${t.cashLinked ? "" : " · 未動現金"}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-semibold tabular-nums">${amt}</div>
+            <button type="button" class="trade-del text-[11px] cursor-pointer mt-1" data-id="${escHtml(t.id)}" style="color: var(--subtext);">刪除紀錄</button>
+          </div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll(".trade-del").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("只會刪除這筆紀錄，不會改動持股與現金。確定刪除？")) return;
+        state.trades = state.trades.filter(t => t.id !== b.dataset.id);
+        renderTrades();
+        await saveAssetsToCloud(true);
+      }));
+    }
+    function openTrades() {
+      document.getElementById("addModal")?.classList.add("hidden");
+      document.getElementById("settingsModal")?.classList.add("hidden");
+      renderTrades();
+      document.getElementById("tradesModal").classList.remove("hidden");
     }
 
     // ── 15. THEME, PRIVACY & PREVIEW UI CONTROLS ──────────────────
@@ -3161,7 +3526,36 @@ if (!replyText && firstRealErr) lastErr = firstRealErr;
     }
 
     // ── 16. EVENT LISTENERS ───────────────────────────────────────
-    document.getElementById("btnRefresh").addEventListener("click", () => refreshMarketData(true));
+    document.getElementById("btnRefresh").addEventListener("click", async () => { await syncFromCloudIfNewer(true); refreshMarketData(true); });
+
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncFromCloudIfNewer(); });
+    window.addEventListener("focus", () => syncFromCloudIfNewer());
+    setInterval(() => { if (document.visibilityState === "visible") syncFromCloudIfNewer(); }, 180000);
+
+    // 交易紀錄、自動備份
+    document.getElementById("btnOpenTrades").addEventListener("click", openTrades);
+    document.getElementById("btnOpenTradesSettings").addEventListener("click", openTrades);
+    document.querySelectorAll("#tradesFilter [data-f]").forEach(b => b.addEventListener("click", () => {
+      tradeFilter = b.dataset.f;
+      document.querySelectorAll("#tradesFilter [data-f]").forEach(x => x.classList.toggle("active", x === b));
+      renderTrades();
+    }));
+    document.getElementById("chkAutoBackup").addEventListener("change", (e) => {
+      state.autoBackup = e.target.checked;
+      localStorage.setItem("tony_auto_backup", state.autoBackup ? "1" : "0");
+    });
+    document.getElementById("btnDriveConnect").addEventListener("click", connectDrive);
+    document.getElementById("btnBackupNow").addEventListener("click", () => runBackup("manual"));
+    document.getElementById("btnDriveOff").addEventListener("click", () => {
+      localStorage.removeItem("tony_drive_enabled");
+      try { sessionStorage.removeItem("tony_drive_token"); } catch (_) {}
+      updateBackupUI();
+      showToast("已中斷連結，之後備份會下載到裝置");
+    });
+    document.getElementById("btnBackupUpload").addEventListener("click", async () => {
+      const tok = getDriveToken() || await connectDrive();
+      if (tok) { const ok = await flushPending(tok); if (ok) showToast(`已上傳 ${ok} 份備份到 Google 雲端硬碟`); }
+    });
 
     // 盤中每分鐘更新台股（到 13:40 為止，確保拿到收盤價）
     setInterval(async () => {
@@ -3307,13 +3701,20 @@ if (!replyText && firstRealErr) lastErr = firstRealErr;
 
     document.getElementById("btnImportJson").addEventListener("click", async () => {
       try {
-        const parsed = JSON.parse(document.getElementById("inputJsonText").value.trim());
+        let parsed = JSON.parse(document.getElementById("inputJsonText").value.trim());
+        let extra = null;
+        if (!Array.isArray(parsed) && parsed && Array.isArray(parsed.assets)) { extra = parsed; parsed = parsed.assets; }
         if (!Array.isArray(parsed)) throw new Error("格式必須為資產陣列");
         state.assets = parsed;
+        if (extra) {
+          if (Array.isArray(extra.loans) && extra.loans.length) state.loans = extra.loans;
+          if (Array.isArray(extra.trades)) state.trades = extra.trades;
+          if (extra.daily_snapshots && typeof extra.daily_snapshots === "object") state.dailySnapshots = { ...state.dailySnapshots, ...extra.daily_snapshots };
+        }
         state.perfCache = {};
         computePortfolio();
         renderAll();
-        await saveAssetsToCloud(true);
+        await saveAssetsToCloud(true, { force: true });
         document.getElementById("settingsModal").classList.add("hidden");
         refreshMarketData(false);
       } catch (err) {
@@ -3362,8 +3763,11 @@ if (!replyText && firstRealErr) lastErr = firstRealErr;
         await loadFromCloud();
         computePortfolio();
         renderAll();
+        updateBackupUI();
         refreshMarketData(false);
+        checkMonthlyBackup();
       } else {
+        state.cloudReady = false;
         gate.classList.remove("hidden");
         logoutBtn.classList.add("hidden");
       }
