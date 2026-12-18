@@ -869,6 +869,15 @@
             <input id="chkAutoBackup" type="checkbox" checked class="w-4 h-4 shrink-0" style="accent-color: var(--blue);" />
           </label>
           <div class="set-row"><span>Google 雲端硬碟</span><span id="driveStatus" class="text-xs text-right" style="color: var(--subtext);">未連結</span></div>
+          <label class="set-field">
+            <span>Apps Script 網址（自動備份到雲端硬碟，建議）</span>
+            <input id="inputBackupUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" class="set-input font-mono" />
+          </label>
+          <label class="set-field">
+            <span>Apps Script 密碼（與程式裡的 TOKEN 相同）</span>
+            <input id="inputBackupToken" type="password" placeholder="自訂一組長密碼" class="set-input font-mono" />
+          </label>
+          <button id="btnSaveBackupHook" type="button" class="set-row set-action">儲存備份設定並測試</button>
           <button id="btnDriveConnect" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg><span>連結並上傳至 Google 雲端硬碟</span></button>
           <button id="btnBackupNow" type="button" class="set-row set-link"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span>立即備份一份</span></button>
           <button id="btnDriveOff" type="button" class="set-row set-link hidden" style="color: var(--subtext);"><span>中斷雲端硬碟連結（改為下載到裝置）</span></button>
@@ -1067,6 +1076,8 @@
       dailySnapshots: JSON.parse(localStorage.getItem("tony_snapshots") || "{}"),
       quotes: JSON.parse(localStorage.getItem("tony_quotes") || "{}"),
       trades: JSON.parse(localStorage.getItem("tony_trades") || "[]"),
+      backupUrl: localStorage.getItem("tony_backup_url") || "",
+      backupToken: localStorage.getItem("tony_backup_token") || "",
       cloudReady: false,
       cloudRev: 0,
       autoBackup: localStorage.getItem("tony_auto_backup") !== "0",
@@ -3144,6 +3155,11 @@
         state.finnhubApiKey = d.finnhub_api_key;
         localStorage.setItem("tony_finnhub_key", state.finnhubApiKey);
       }
+      if (typeof d.backup_url === "string" && d.backup_url) {
+        state.backupUrl = d.backup_url; state.backupToken = d.backup_token || "";
+        localStorage.setItem("tony_backup_url", state.backupUrl);
+        localStorage.setItem("tony_backup_token", state.backupToken);
+      }
       if (d.backup_meta?.last_monthly && d.backup_meta.last_monthly > (state.backupMeta.last_monthly || "")) {
         state.backupMeta.last_monthly = d.backup_meta.last_monthly;
         localStorage.setItem("tony_backup_meta", JSON.stringify(state.backupMeta));
@@ -3246,12 +3262,15 @@
             gemini_api_key: state.geminiApiKey,
             finnhub_api_key: state.finnhubApiKey,
             fugle_api_key: state.fugleApiKey,
+            backup_url: state.backupUrl,
+            backup_token: state.backupToken,
             last_updated: new Date().toISOString(),
             rev: cur + 1
           }, { merge: true });
           return cur + 1;
         });
         state.cloudRev = newRev;
+        pushLatestToScript();
         setCloudBadge("ok", "Synced");
         if (notify) showToast("已同步至 Firebase 雲端");
         return true;
@@ -3340,7 +3359,12 @@
       let ok = 0;
       for (const n of names) {
         try { await driveUpload(n, p[n], token); delete p[n]; ok++; }
-        catch (e) { console.error("pending upload failed", e); if (e.status === 401) { sessionStorage.removeItem("tony_drive_token"); break; } }
+        catch (e) {
+          console.error("pending upload failed", e);
+          if (e.status === 401) sessionStorage.removeItem("tony_drive_token");
+          showToast(e.status === 403 ? `雲端硬碟上傳被拒（403）：${e.detail || "請確認已啟用 Google Drive API"}` : `雲端硬碟上傳失敗：${e.detail || e.message}`);
+          break;
+        }
       }
       setPending(p);
       updateBackupUI();
@@ -3355,7 +3379,8 @@
         localStorage.setItem("tony_drive_enabled", "1");
         const ok = await flushPending(token);
         updateBackupUI();
-        showToast(ok > 0 ? `已上傳 ${ok} 份備份到 Google 雲端硬碟` : "已連結 Google 雲端硬碟");
+        if (ok > 0) showToast(`已上傳 ${ok} 份備份到 Google 雲端硬碟`);
+        else if (Object.keys(getPending()).length === 0) showToast("已連結 Google 雲端硬碟");
         return token;
       } catch (err) {
         console.error(err);
@@ -3376,10 +3401,42 @@
       try { localStorage.setItem("tony_backup_meta", JSON.stringify(state.backupMeta)); } catch (_) {}
       updateBackupUI();
     }
+    // Google Apps Script 備份：由 Google 伺服器代你寫入雲端硬碟，不需要重新授權
+    async function sendToScript(action, name, content) {
+      const body = JSON.stringify({ token: state.backupToken, action, name, content });
+      const opt = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body };
+      try {
+        const r = await fetch(state.backupUrl, opt);
+        const t = await r.text();
+        let j = null; try { j = JSON.parse(t); } catch (_) {}
+        if (j && j.ok) return "ok";
+        throw new Error(j?.error || `回應異常：${t.slice(0, 60)}`);
+      } catch (e) {
+        if (e instanceof TypeError) { await fetch(state.backupUrl, { ...opt, mode: "no-cors" }); return "sent"; }
+        throw e;
+      }
+    }
+    async function pushLatestToScript() {
+      if (!state.backupUrl || !state.backupToken || !state.cloudReady) return;
+      try { await sendToScript("latest", "_latest.json", buildBackupJson()); } catch (e) { console.warn("latest push failed", e); }
+    }
     async function runBackup(reason) {
       if (!state.autoBackup && reason !== "manual") return;
       const name = backupFileName();
       const content = buildBackupJson();
+      if (state.backupUrl && state.backupToken) {
+        try {
+          const r = await sendToScript("backup", name, content);
+          markBackupDone(reason, "drive");
+          showToast(r === "ok" ? `已備份至 Google 雲端硬碟：${name}` : "已送出備份（無法確認結果，請到雲端硬碟檢查）");
+        } catch (e) {
+          console.error(e);
+          downloadFile(name, content);
+          markBackupDone(reason, "download");
+          showToast(`雲端備份失敗（${e.message}），已改為下載到裝置`);
+        }
+        return;
+      }
       if (driveEnabled()) {
         const tok = getDriveToken();
         if (tok) {
@@ -3406,6 +3463,7 @@
     }
     function checkMonthlyBackup() {
       if (!state.autoBackup || !state.cloudReady || !state.assets.length) return;
+      if (state.backupUrl && state.backupToken) return; // 已改由 Apps Script 每月 1 號自動備份
       if (state.backupMeta.last_monthly === getTaiwanTodayStr().slice(0, 7)) return;
       runBackup("monthly");
     }
@@ -3421,9 +3479,13 @@
       if (chk) chk.checked = state.autoBackup;
       const st = document.getElementById("driveStatus");
       if (st) {
-        if (!driveEnabled()) st.textContent = "未連結（備份會下載到裝置）";
+        if (state.backupUrl && state.backupToken) st.textContent = "改用 Apps Script 備份";
+        else if (!driveEnabled()) st.textContent = "未連結（備份會下載到裝置）";
         else st.textContent = getDriveToken() ? "已連結，授權有效" : "已連結，需重新授權";
       }
+      const iu = document.getElementById("inputBackupUrl"), it = document.getElementById("inputBackupToken");
+      if (iu && document.activeElement !== iu) iu.value = state.backupUrl;
+      if (it && document.activeElement !== it) it.value = state.backupToken;
       const off = document.getElementById("btnDriveOff");
       if (off) off.classList.toggle("hidden", !driveEnabled());
       const last = document.getElementById("backupLast");
@@ -3545,6 +3607,15 @@
       localStorage.setItem("tony_auto_backup", state.autoBackup ? "1" : "0");
     });
     document.getElementById("btnDriveConnect").addEventListener("click", connectDrive);
+    document.getElementById("btnSaveBackupHook").addEventListener("click", async () => {
+      state.backupUrl = document.getElementById("inputBackupUrl").value.trim();
+      state.backupToken = document.getElementById("inputBackupToken").value.trim();
+      localStorage.setItem("tony_backup_url", state.backupUrl);
+      localStorage.setItem("tony_backup_token", state.backupToken);
+      await saveAssetsToCloud(true);
+      updateBackupUI();
+      if (state.backupUrl && state.backupToken) { showToast("已儲存，正在測試備份…"); await runBackup("manual"); }
+    });
     document.getElementById("btnBackupNow").addEventListener("click", () => runBackup("manual"));
     document.getElementById("btnDriveOff").addEventListener("click", () => {
       localStorage.removeItem("tony_drive_enabled");
@@ -3766,6 +3837,7 @@
         updateBackupUI();
         refreshMarketData(false);
         checkMonthlyBackup();
+        pushLatestToScript();
       } else {
         state.cloudReady = false;
         gate.classList.remove("hidden");
